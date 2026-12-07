@@ -1,0 +1,20 @@
+﻿fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+python-multipart
+jinja2
+passlib[bcrypt]
+bcrypt==4.0.1
+python-jose[cryptography]
+python-dotenv
+psutil
+networkx
+scikit-learn
+pandas
+numpy
+joblib
+websockets
+email-validator
+bandit
+pywin32; sys_platform == 'win32'

@@ -1,0 +1,10 @@
+{
+  "centrality_w": 0.59,
+  "risk_w": 0.41,
+  "approved_count": 27,
+  "rejected_count": 29,
+  "deployed_decoys": [
+    "HOST-ENDPOINT",
+    "API-GATEWAY"
+  ]
+}

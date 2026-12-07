@@ -1,0 +1,6 @@
+﻿{
+  "files.autoSave": "afterDelay",
+  "git.enableSmartCommit": true,
+  "git.postCommitCommand": "push",
+  "git.autofetch": true
+}
