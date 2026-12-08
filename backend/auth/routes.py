@@ -1,3 +1,4 @@
+from fastapi import Request
 from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Response, Request, status
 from pydantic import BaseModel, EmailStr
@@ -10,6 +11,16 @@ from backend.auth.security import (
     get_current_user, can_manage_target_role
 )
 from backend.auth.email_service import generate_6_digit_otp, send_otp_email
+
+
+def _extract_real_ip(request: Request) -> str:
+    cf_ip = request.headers.get("cf-connecting-ip")
+    if cf_ip:
+        return cf_ip.strip()
+    xff = request.headers.get("x-forwarded-for")
+    if xff:
+        return xff.split(",")[0].strip()
+    return request.client.host if request.client else "127.0.0.1"
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication & RBAC"])
 
@@ -108,6 +119,14 @@ def login_step3(payload: LoginStep3, response: Response, request: Request, db: S
         raise HTTPException(status_code=401, detail="Invalid 4-digit Security PIN")
 
     token = create_access_token({"sub": user.email, "role": user.role})
+    _ip = _extract_real_ip(request)
+    user.last_login_ip = _ip
+    try:
+        from backend.database.models import AuditLog
+        db.add(AuditLog(user_email=user.email, user_role=user.role, action='USER_LOGIN', details=f'Logged in from IP: {_ip}'))
+    except Exception:
+        pass
+    db.commit()
     response.set_cookie(key="access_token", value=token, httponly=True, samesite="lax", max_age=7200)
 
     log_audit(db, user.email, user.role, "LOGIN_SUCCESS", "3-Step Verification Completed", request.client.host)
@@ -184,7 +203,7 @@ def list_users(current_user: User = Depends(get_current_user), db: Session = Dep
         raise HTTPException(status_code=403, detail="Admin privileges required")
     users = db.query(User).all()
     return [
-        {"id": u.id, "full_name": u.full_name, "email": u.email, "role": u.role, "is_active": u.is_active}
+        {"id": u.id, "full_name": u.full_name, "email": u.email, "role": u.role, "is_active": u.is_active, "last_login_ip": getattr(u, "last_login_ip", None) or "Never Logged In"}
         for u in users
     ]
 

@@ -1,0 +1,841 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberTwin-X | Autonomous SOC Command Center</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+        :root {
+            --bg-obsidian: #050a14;
+            --card-surface: #0a1220;
+            --card-inner: #0d1729;
+            --cyan-glow: #00e5ff;
+            --coral-alert: #ff3b5c;
+            --amber-warn: #ff9f1c;
+            --emerald-ok: #10b981;
+            --border-subtle: rgba(0, 229, 255, 0.14);
+        }
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--bg-obsidian);
+            color: #e2e8f0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* Top Header Bar */
+        .topbar {
+            background: linear-gradient(180deg, #09111f 0%, #060c17 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 12px 20px;
+            margin: 12px 14px 10px 14px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+        }
+        .logo-hex {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.4);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--cyan-glow);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+        }
+        .brand-title {
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            background: linear-gradient(90deg, #00e5ff 0%, #38bdf8 55%, #ff3b5c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .status-pill {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #34d399;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        /* Left Icon Rail */
+        .icon-rail {
+            width: 68px;
+            min-height: calc(100vh - 96px);
+            background: var(--card-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            margin-left: 14px;
+            padding: 16px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        .rail-btn {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            color: #64748b;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 14px;
+            position: relative;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+        .rail-btn:hover { color: var(--cyan-glow); border-color: rgba(0, 229, 255, 0.45); }
+        .rail-btn.active {
+            background: rgba(0, 229, 255, 0.14);
+            color: var(--cyan-glow);
+            border-color: var(--cyan-glow);
+            box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+        }
+        .rail-btn.active::after {
+            content: "";
+            position: absolute;
+            right: -9px;
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            background: var(--cyan-glow);
+            box-shadow: 0 0 8px var(--cyan-glow);
+        }
+
+        /* SOC Bento Cards */
+        .soc-card {
+            background: linear-gradient(165deg, #0b1424 0%, #080e1a 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            position: relative;
+            transition: border-color 0.3s ease;
+        }
+        .soc-card:hover { border-color: rgba(0, 229, 255, 0.32); }
+        .card-icon-ring {
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.15rem;
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            background: rgba(0, 229, 255, 0.08);
+            color: var(--cyan-glow);
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.15);
+        }
+
+        /* Digital Twin Graph Container */
+        .twin-viewport {
+            position: relative;
+            height: 315px;
+            border-radius: 14px;
+            background-color: #050a14;
+            background-image:
+                radial-gradient(rgba(0, 229, 255, 0.14) 1px, transparent 1px),
+                radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.06), transparent 70%);
+            background-size: 22px 22px, 100% 100%;
+            border: 1px solid rgba(0, 229, 255, 0.16);
+            overflow: hidden;
+        }
+        #twinGraph { width: 100%; height: 100%; }
+        .twin-hud-bottom {
+            position: absolute;
+            bottom: 10px; left: 10px; right: 62px;
+            display: flex; gap: 8px; flex-wrap: wrap;
+            pointer-events: none;
+        }
+        .hud-pill {
+            background: rgba(6, 12, 24, 0.88);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 11px;
+        }
+        .zoom-dock {
+            position: absolute;
+            right: 10px; bottom: 10px;
+            display: flex; flex-direction: column; gap: 4px;
+            background: rgba(10, 18, 32, 0.9);
+            border: 1px solid rgba(0, 229, 255, 0.25);
+            border-radius: 12px;
+            padding: 4px;
+        }
+        .zoom-dock button {
+            background: transparent; border: none; color: #94a3b8;
+            width: 28px; height: 28px; border-radius: 8px;
+        }
+        .zoom-dock button:hover { background: rgba(0, 229, 255, 0.15); color: var(--cyan-glow); }
+
+        /* 5-Stage Lifecycle Nodes (P E D R M) */
+        .stage-node {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            background: rgba(15, 23, 42, 0.8);
+            color: #94a3b8;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 4px;
+            transition: 0.3s;
+        }
+        .stage-node.active {
+            background: rgba(0, 229, 255, 0.2);
+            border-color: var(--cyan-glow);
+            color: #fff;
+            box-shadow: 0 0 16px rgba(0, 229, 255, 0.6);
+        }
+        .stage-node.alert {
+            background: rgba(255, 59, 92, 0.22);
+            border-color: var(--coral-alert);
+            color: #fff;
+            box-shadow: 0 0 16px rgba(255, 59, 92, 0.6);
+        }
+
+        /* Equalizer Bars */
+        .eq-bars { display: flex; align-items: flex-end; gap: 5px; height: 32px; }
+        .eq-bars span {
+            width: 4px; border-radius: 3px;
+            background: linear-gradient(180deg, var(--cyan-glow), #1e293b);
+            animation: eqPulse 1.4s infinite ease-in-out;
+        }
+        .eq-bars span:nth-child(odd) { animation-delay: 0.3s; height: 26px; }
+        .eq-bars span:nth-child(even) { animation-delay: 0.7s; height: 16px; }
+        @keyframes eqPulse {
+            0%, 100% { transform: scaleY(0.55); }
+            50% { transform: scaleY(1.1); }
+        }
+
+        /* Timeline Feed */
+        .timeline-feed {
+            max-height: 205px;
+            overflow-y: auto;
+            padding-left: 14px;
+            border-left: 1px solid rgba(0, 229, 255, 0.22);
+            margin-left: 6px;
+        }
+        .tl-item { position: relative; padding-bottom: 12px; font-size: 12px; }
+        .tl-dot {
+            position: absolute; left: -19px; top: 4px;
+            width: 9px; height: 9px; border-radius: 50%;
+            background: var(--cyan-glow);
+            box-shadow: 0 0 8px var(--cyan-glow);
+        }
+        .tl-dot.threat { background: var(--coral-alert); box-shadow: 0 0 10px var(--coral-alert); }
+
+        .btn-cyan {
+            background: rgba(0, 229, 255, 0.14);
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            color: var(--cyan-glow);
+            font-weight: 600;
+        }
+        .btn-cyan:hover { background: var(--cyan-glow); color: #050a14; }
+        .btn-coral {
+            background: rgba(255, 59, 92, 0.14);
+            border: 1px solid rgba(255, 59, 92, 0.45);
+            color: #ff6b84;
+            font-weight: 600;
+        }
+        .btn-coral:hover { background: var(--coral-alert); color: #fff; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.25); border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<header class="topbar d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex align-items-center gap-3">
+        <div class="logo-hex"><i class="bi bi-shield-shaded fs-5"></i></div>
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h5 class="brand-title mb-0">CYBERTWIN-X</h5>
+                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mono" style="font-size:10px;">{{ user.role.upper() }}</span>
+            </div>
+            <small class="text-secondary" style="font-size:11.5px;">Predictive Digital Twin & Autonomous SOC &mdash; {{ user.email }}</small>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        <span class="status-pill"><i class="bi bi-check-circle-fill me-1"></i> Active</span>
+        {% if user.role in ['super_admin', 'admin', 'user'] %}
+        <a href="/api/reports/export" class="btn btn-sm btn-cyan rounded-pill px-3"><i class="bi bi-download me-1"></i>CSV Report</a>
+        {% endif %}
+        <button onclick="switchTab('tabAlerts')" class="btn btn-sm position-relative text-secondary border border-secondary border-opacity-25 rounded-circle" style="width:36px;height:36px;">
+            <i class="bi bi-bell"></i>
+            <span id="bellCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:9px;">0</span>
+        </button>
+        <button onclick="logout()" class="btn btn-sm btn-coral rounded-pill px-3"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+    </div>
+</header>
+
+<div class="d-flex pb-3">
+    <!-- LEFT VERTICAL ICON RAIL -->
+    <nav class="icon-rail">
+        <div>
+            <button class="rail-btn active" data-target="tabOverview" onclick="switchTab('tabOverview', this)" title="SOC Command Overview"><i class="bi bi-grid-fill"></i></button>
+            <button class="rail-btn" data-target="tabAlerts" onclick="switchTab('tabAlerts', this)" title="ML Security Alerts"><i class="bi bi-exclamation-triangle"></i></button>
+            {% if user.role in ['super_admin', 'admin', 'user'] %}
+            <button class="rail-btn" data-target="tabSast" onclick="switchTab('tabSast', this)" title="SAST Code Scanner"><i class="bi bi-code-slash"></i></button>
+            {% endif %}
+            {% if user.role in ['super_admin', 'admin'] %}
+            <button class="rail-btn" data-target="tabRbac" onclick="switchTab('tabRbac', this)" title="RBAC & ML Governance"><i class="bi bi-shield-check"></i></button>
+            {% endif %}
+        </div>
+        <div>
+            <button onclick="loadOverview()" class="rail-btn mb-0" title="Sync Digital Twin"><i class="bi bi-arrow-repeat"></i></button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="flex-grow-1 px-3" style="max-width: calc(100vw - 88px);">
+
+        <!-- VIEW 1: EXACT SOC BENTO OVERVIEW -->
+        <div id="tabOverview" class="soc-view">
+            <!-- TOP ROW: DIGITAL TWIN + INCIDENT RISK GAUGE -->
+            <div class="row g-3 mb-3">
+                <div class="col-lg-7">
+                    <div class="soc-card h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold mb-0 text-light">Autonomous Digital Twin & Attack Path Predictor</h6>
+                            <span class="mono small text-info" id="pathProbBadge">Monitoring Topology</span>
+                        </div>
+                        <div class="twin-viewport">
+                            <div id="twinGraph"></div>
+                            <div class="twin-hud-bottom">
+                                <div class="hud-pill border-danger border-opacity-50">
+                                    <span class="text-danger fw-bold mono">ENTRY:</span>
+                                    <span id="hudEntry" class="text-light mono">EDGE-FIREWALL</span>
+                                </div>
+                                <div class="hud-pill border-warning border-opacity-50">
+                                    <span class="text-warning fw-bold mono">NEXT TARGET:</span>
+                                    <span id="hudNext" class="text-light mono">WEB-DMZ-01</span>
+                                </div>
+                            </div>
+                            <div class="zoom-dock">
+                                <button onclick="if(network) network.moveTo({scale: network.getScale()*1.2})" title="Zoom In"><i class="bi bi-plus-lg"></i></button>
+                                <button onclick="if(network) network.moveTo({scale: network.getScale()*0.8})" title="Zoom Out"><i class="bi bi-dash-lg"></i></button>
+                                <button onclick="if(network) network.fit()" title="Fit Graph"><i class="bi bi-fullscreen-exit"></i></button>
+                            </div>
+                        </div>
+                        <div class="mt-2 small mono text-secondary text-truncate" id="attackRouteLine">Calculating highest-probability lateral movement route...</div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="soc-card h-100 d-flex flex-column justify-content-between">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-0 text-light">Incident Risk Monitor</h6>
+                                <small class="text-secondary" style="font-size:11px;">Weighted by asset criticality & ML confidence</small>
+                            </div>
+                            <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mono">LIVE</span>
+                        </div>
+
+                        <!-- SEMI-CIRCULAR ARC GAUGE -->
+                        <div class="text-center my-1">
+                            <svg width="260" height="148" viewBox="0 0 260 148">
+                                <defs>
+                                    <linearGradient id="riskArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#00e5ff"/>
+                                        <stop offset="55%" stop-color="#ff9f1c"/>
+                                        <stop offset="100%" stop-color="#ff3b5c"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 35 125 A 95 95 0 0 1 225 125" fill="none" stroke="rgba(148,163,184,0.15)" stroke-width="10" stroke-linecap="round"/>
+                                <path id="riskGaugeArc" d="M 35 125 A 95 95 0 0 1 225 125" fill="none" stroke="url(#riskArcGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="298.5" stroke-dashoffset="240" style="transition: stroke-dashoffset 0.7s ease;"/>
+                                <circle cx="130" cy="125" r="56" fill="rgba(10,18,32,0.9)" stroke="rgba(0,229,255,0.2)" stroke-width="1.5"/>
+                                <text x="130" y="106" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="800" font-family="Plus Jakarta Sans" id="gaugeScoreText">0</text>
+                                <text x="130" y="122" text-anchor="middle" fill="#94a3b8" font-size="10">Risk Score</text>
+                            </svg>
+                            <div>
+                                <span id="riskStatusBadge" class="badge rounded-pill px-3 py-1 mono" style="background:rgba(0,229,255,0.15); color:#00e5ff; border:1px solid rgba(0,229,255,0.4);">NOMINAL // PROTECTED</span>
+                            </div>
+                        </div>
+
+                        <!-- 5-STAGE LIFECYCLE PILLS -->
+                        <div class="row text-center g-1 pt-2 border-top border-secondary border-opacity-10">
+                            <div class="col"><div class="stage-node">P</div><small class="text-secondary" style="font-size:10px;">Prevent</small></div>
+                            <div class="col"><div class="stage-node">E</div><small class="text-secondary" style="font-size:10px;">Endpoint</small></div>
+                            <div class="col"><div id="stageDetect" class="stage-node active">D</div><small class="text-info fw-semibold" style="font-size:10px;">Detect</small></div>
+                            <div class="col"><div id="stageRespond" class="stage-node">R</div><small class="text-secondary" style="font-size:10px;">Respond</small></div>
+                            <div class="col"><div class="stage-node">M</div><small class="text-secondary" style="font-size:10px;">Monitor</small></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- BOTTOM ROW: 3 EQUAL SOC CARDS -->
+            <div class="row g-3">
+                <!-- CARD 1: SANDBOX & ACTIVE PROCESSES -->
+                <div class="col-lg-4">
+                    <div class="soc-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="card-icon-ring"><i class="bi bi-terminal"></i></div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0 text-light">Sandbox & Active Processes</h6>
+                                        <small class="text-secondary" style="font-size:11px;">Isolated behavior containment</small>
+                                    </div>
+                                </div>
+                                <span id="activeProcBadge" class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mono">0</span>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between mb-3 px-1">
+                                <div class="eq-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                                {% if user.role in ['super_admin', 'admin'] %}
+                                <div class="d-flex gap-1">
+                                    <button onclick="quickLaunch('python demo_suspicious_app.py')" class="btn btn-coral btn-sm py-1 px-2" style="font-size:11px;"><i class="bi bi-bug me-1"></i>Simulate Attack</button>
+                                    <button onclick="quickLaunch('notepad.exe')" class="btn btn-cyan btn-sm py-1 px-2" style="font-size:11px;"><i class="bi bi-play-fill"></i>Safe App</button>
+                                </div>
+                                {% else %}
+                                <span class="badge bg-secondary bg-opacity-25 text-secondary">View-Only Mode</span>
+                                {% endif %}
+                            </div>
+
+                            {% if user.role in ['super_admin', 'admin'] %}
+                            <div class="input-group input-group-sm mb-2">
+                                <input type="text" id="sandboxCmd" class="form-control bg-dark border-secondary border-opacity-25 text-light mono" style="font-size:11px;" placeholder="Custom executable or script...">
+                                <button onclick="launchApp()" class="btn btn-cyan">Run</button>
+                            </div>
+                            {% endif %}
+
+                            <div id="sandboxList" style="max-height:110px; overflow-y:auto;"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-10 small">
+                            <div><span class="text-secondary d-block" style="font-size:10px;">TOTAL ALERTS</span><b class="mono text-light" id="statAlertsCount">0</b></div>
+                            <div><span class="text-secondary d-block" style="font-size:10px;">ML ENGINE</span><b class="mono text-info">RF + ISO-FOREST</b></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 2: ADAPTIVE DECEPTION -->
+                <div class="col-lg-4">
+                    <div class="soc-card h-100 d-flex flex-column justify-content-between">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <div class="card-icon-ring" style="border-color:rgba(139,92,246,0.45); color:#a78bfa;"><i class="bi bi-fingerprint"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-0 text-light">Adaptive Deception</h6>
+                                <small class="text-secondary" style="font-size:11px;">Active honeypots & choke-point traps</small>
+                            </div>
+                        </div>
+
+                        <div class="row align-items-center my-1">
+                            <div class="col-7" id="deceptionCardsMini"></div>
+                            <div class="col-5 text-center">
+                                <svg width="104" height="104" viewBox="0 0 104 104">
+                                    <circle cx="52" cy="52" r="42" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="8"/>
+                                    <circle id="decoyRing" cx="52" cy="52" r="42" fill="none" stroke="#00e5ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="42" transform="rotate(-90 52 52)" style="transition: stroke-dashoffset 0.6s ease;"/>
+                                    <text x="52" y="57" text-anchor="middle" fill="#00e5ff" font-size="18" font-weight="800" font-family="Plus Jakarta Sans" id="decoyPctText">84%</text>
+                                </svg>
+                                <div class="text-secondary mono" style="font-size:10px;" id="weightsLabel">W: 0.55 / 0.45</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-10 small">
+                            <span class="text-info fw-semibold">Closed-Loop Learning Active</span>
+                            <span class="mono text-secondary" id="deployedCountTxt">0 Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 3: REAL-TIME ML TELEMETRY & AUDITS -->
+                <div class="col-lg-4">
+                    <div class="soc-card h-100 d-flex flex-column justify-content-between">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="card-icon-ring" style="border-color:rgba(255,159,28,0.45); color:#ff9f1c;"><i class="bi bi-cpu"></i></div>
+                                <div>
+                                    <h6 class="fw-bold mb-0 text-light">Real-Time ML Telemetry</h6>
+                                    <small class="text-secondary" style="font-size:11px;">Live security events & verdicts</small>
+                                </div>
+                            </div>
+                            <span id="liveEventBadge" class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 mono">LIVE</span>
+                        </div>
+
+                        {% if user.role != 'member' %}
+                        <div id="liveLogFeed" class="timeline-feed mono">
+                            <div class="tl-item text-secondary"><span class="tl-dot"></span>Awaiting live sandbox telemetry stream...</div>
+                        </div>
+                        {% else %}
+                        <div class="p-3 rounded bg-dark bg-opacity-50 text-secondary small">Member View-Only: Raw telemetry logs restricted.</div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-10 small">
+                            <a href="#" onclick="switchTab('tabAlerts')" class="text-info text-decoration-none fw-semibold">Review all incidents &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: ML ALERTS TABLE -->
+        <div id="tabAlerts" class="soc-view d-none">
+            <div class="soc-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-info mb-0"><i class="bi bi-shield-exclamation me-2"></i>ML-Verified Security Incidents</h5>
+                    <button onclick="switchTab('tabOverview')" class="btn btn-sm btn-cyan">Back to SOC Overview</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover table-sm small align-middle">
+                        <thead><tr class="text-secondary"><th>ID</th><th>Severity</th><th>ML Confidence</th><th>Description</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="alertsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: WEB URL LOOP/ERROR AUDITOR & SAST SCANNER -->
+        {% if user.role in ['super_admin', 'admin', 'user'] %}
+        <div id="tabSast" class="soc-view d-none">
+            <div class="row g-3">
+                <!-- LEFT: WEBSITE URL LOOP & ERROR ANALYZER -->
+                <div class="col-lg-6">
+                    <div class="soc-card h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-info mb-0"><i class="bi bi-globe2 me-2"></i>Website Loop & Error Auditor</h5>
+                            <button onclick="switchTab('tabOverview')" class="btn btn-sm btn-cyan">SOC Overview</button>
+                        </div>
+                        <p class="text-secondary small mb-2">Paste any website link to detect redirect loops, HTTP/SSL errors, broken links, and missing security headers.</p>
+                        <div class="input-group input-group-sm mb-2">
+                            <input type="text" id="urlInput" class="form-control bg-dark border-secondary border-opacity-25 text-light mono" placeholder="https://example.com or http://127.0.0.1:8000">
+                            <button onclick="runUrlScan()" id="btnUrlScan" class="btn btn-cyan px-3">Analyze Link</button>
+                        </div>
+                        <div class="d-flex gap-2 mb-3">
+                            <button onclick="quickUrlScan('http://127.0.0.1:8000')" class="btn btn-outline-info btn-sm py-0" style="font-size:11px;">Test Localhost</button>
+                            <button onclick="quickUrlScan('https://httpbin.org/redirect/3')" class="btn btn-outline-warning btn-sm py-0" style="font-size:11px;">Test Redirect Chain</button>
+                            <button onclick="quickUrlScan('https://httpbin.org/status/500')" class="btn btn-outline-danger btn-sm py-0" style="font-size:11px;">Test 500 Error</button>
+                        </div>
+                        <div id="urlScanResults" class="mono small" style="max-height:360px; overflow-y:auto;"></div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: SAST SOURCE CODE SCANNER -->
+                <div class="col-lg-6">
+                    <div class="soc-card h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-info mb-0"><i class="bi bi-code-slash me-2"></i>Source Code SAST Scanner</h5>
+                        </div>
+                        <p class="text-secondary small mb-2">Paste Python or backend source code to detect eval(), SQLi, OS command injection, and secrets.</p>
+                        <textarea id="codeInput" rows="8" class="form-control bg-dark border-secondary border-opacity-25 text-light mono small mb-3" placeholder="Paste code snippet here..."></textarea>
+                        <button onclick="runCodeScan()" class="btn btn-cyan px-4 mb-3">Run Code Scan</button>
+                        <div id="scanResults" class="mono small" style="max-height:220px; overflow-y:auto;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- VIEW 4: RBAC & ML GOVERNANCE -->
+        {% if user.role in ['super_admin', 'admin'] %}
+        <div id="tabRbac" class="soc-view d-none">
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="soc-card mb-3">
+                        <h6 class="fw-bold text-info mb-3">Provision RBAC Account</h6>
+                        <input type="text" style="display:none" autocomplete="username">
+                        <input type="password" style="display:none" autocomplete="new-password">
+                        <input type="text" id="newFullName" name="rbac_fullname_field" autocomplete="off" class="form-control form-control-sm bg-dark border-secondary border-opacity-25 mb-2" placeholder="Full Name">
+                        <input type="email" id="newEmail" name="rbac_email_field" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" class="form-control form-control-sm bg-dark border-secondary border-opacity-25 mb-2" placeholder="Gmail Address">
+                        <input type="password" id="newPass" name="rbac_pass_field" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" class="form-control form-control-sm bg-dark border-secondary border-opacity-25 mb-2" placeholder="Set New Password">
+                        <input type="text" id="newPin" name="rbac_pin_field" maxlength="4" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" class="form-control form-control-sm bg-dark border-secondary border-opacity-25 mb-2" placeholder="4-Digit Security PIN">
+                        <select id="newRole" class="form-select form-select-sm bg-dark border-secondary border-opacity-25 mb-3">
+                            {% if user.role == 'super_admin' %}<option value="admin">Admin</option>{% endif %}
+                            <option value="user">User (View-Only)</option>
+                            <option value="member">Member (Basic View)</option>
+                        </select>
+                        <button onclick="createUser()" class="btn btn-cyan btn-sm w-100">Create Identity</button>
+                    </div>
+                    {% if user.role == 'super_admin' %}
+                    <div class="soc-card">
+                        <h6 class="fw-bold text-warning mb-2">Dual-ML Model Governance</h6>
+                        <button onclick="retrainML()" class="btn btn-outline-warning btn-sm w-100">Retrain RF & Isolation Forest</button>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-lg-8">
+                    <div class="soc-card mb-3">
+                        <h6 class="fw-bold text-info mb-2">Role & Permission Matrix</h6>
+                        <table class="table table-dark table-sm small mb-0">
+                            <thead><tr class="text-secondary"><th>Name</th><th>Email</th><th>Login IP</th><th>Role</th><th>Modify Role</th></tr></thead>
+                            <tbody id="usersTable"></tbody>
+                        </table>
+                    </div>
+                    {% if user.role == 'super_admin' %}
+                    <div class="soc-card">
+                        <h6 class="fw-bold text-info mb-2">System Audit Logs</h6>
+                        <div id="auditFeed" class="timeline-feed mono"></div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<script>
+const USER_ROLE = "{{ user.role }}";
+let network = null, nodesDS = null, edgesDS = null;
+
+function switchTab(tabId, btnEl) {
+    document.querySelectorAll(".soc-view").forEach(v => v.classList.add("d-none"));
+    const target = document.getElementById(tabId);
+    if (target) target.classList.remove("d-none");
+    document.querySelectorAll(".rail-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    else {
+        const match = document.querySelector(`.rail-btn[data-target="${tabId}"]`);
+        if (match) match.classList.add("active");
+    }
+}
+
+async function loadOverview() {
+    const res = await fetch("/api/overview");
+    if (!res.ok) return;
+    const data = await res.json();
+
+    updateRiskGauge(data.twin.overall_risk);
+    renderGraph(data.twin);
+    renderSandboxCard(data.sessions, data.alerts.length);
+    renderDeceptionCard(data.deception);
+    renderAlertsTable(data.alerts);
+
+    document.getElementById("bellCount").textContent = data.alerts.filter(a => a.status === "OPEN").length;
+
+    if (USER_ROLE === "super_admin" && document.getElementById("auditFeed")) {
+        document.getElementById("auditFeed").innerHTML = data.audits.map(a => `<div class="tl-item"><span class="tl-dot"></span><span class="text-secondary">[${a.time}]</span> <b class="text-info">${a.actor}</b> (${a.role}) &rarr; <span class="text-warning">${a.action}</span>: ${a.details}</div>`).join("");
+    }
+    if (["super_admin", "admin"].includes(USER_ROLE)) loadUsers();
+}
+
+function updateRiskGauge(risk) {
+    const val = Math.round(risk);
+    document.getElementById("gaugeScoreText").textContent = val;
+    const offset = 298.5 * (1 - Math.min(100, val) / 100);
+    document.getElementById("riskGaugeArc").setAttribute("stroke-dashoffset", offset.toFixed(1));
+
+    const badge = document.getElementById("riskStatusBadge");
+    const stResp = document.getElementById("stageRespond");
+    if (val >= 50) {
+        badge.textContent = "CRITICAL // ELEVATED";
+        badge.style.background = "rgba(255,59,92,0.18)";
+        badge.style.color = "#ff3b5c";
+        badge.style.borderColor = "rgba(255,59,92,0.5)";
+        stResp.classList.add("alert");
+    } else {
+        badge.textContent = "NOMINAL // PROTECTED";
+        badge.style.background = "rgba(0,229,255,0.15)";
+        badge.style.color = "#00e5ff";
+        badge.style.borderColor = "rgba(0,229,255,0.4)";
+        stResp.classList.remove("alert");
+    }
+}
+
+function renderGraph(twin) {
+    const mappedNodes = twin.nodes.map(n => {
+        const isEntry = n.role_tag === "ENTRY" && n.type === "sandbox_alert";
+        const isNext = n.role_tag === "NEXT";
+        const bg = isEntry ? "#ff3b5c" : (isNext ? "#ff9f1c" : (n.risk_score > 45 ? "#f59e0b" : "#00e5ff"));
+        return {
+            id: n.id,
+            label: `${n.role_tag ? "[" + n.role_tag + "] " : ""}${n.label}\nRisk: ${n.risk_score}%`,
+            shape: "dot",
+            size: (isEntry || isNext || n.id === "CROWN-JEWEL-DB") ? 20 : 14,
+            color: { background: bg, border: "#ffffff" },
+            font: { color: "#e2e8f0", size: 11, face: "Plus Jakarta Sans" }
+        };
+    });
+    const mappedEdges = twin.edges.map(e => ({
+        id: `${e.from}->${e.to}`, from: e.from, to: e.to, arrows: "to",
+        label: `${Math.round(e.prob * 100)}%`,
+        font: { color: "#64748b", size: 9, strokeWidth: 0 },
+        color: { color: e.is_attack_path ? "#ff3b5c" : "rgba(0,229,255,0.28)" },
+        width: e.is_attack_path ? 3 : 1.2
+    }));
+
+    if (!network) {
+        nodesDS = new vis.DataSet(mappedNodes);
+        edgesDS = new vis.DataSet(mappedEdges);
+        network = new vis.Network(document.getElementById("twinGraph"), { nodes: nodesDS, edges: edgesDS }, {
+            physics: { stabilization: { iterations: 100 } },
+            interaction: { hover: true }
+        });
+        network.once("stabilizationIterationsDone", () => network.setOptions({ physics: false }));
+    } else {
+        const ids = new Set(mappedNodes.map(n => n.id));
+        nodesDS.getIds().forEach(id => { if (!ids.has(id)) nodesDS.remove(id); });
+        nodesDS.update(mappedNodes);
+        edgesDS.update(mappedEdges);
+    }
+
+    if (twin.entry_point) document.getElementById("hudEntry").textContent = twin.entry_point.node;
+    if (twin.next_target) document.getElementById("hudNext").textContent = `${twin.next_target.raw_id || twin.next_target.node} (${twin.next_target.probability}%)`;
+    if (twin.attack_paths.length) {
+        const top = twin.attack_paths[0];
+        document.getElementById("pathProbBadge").textContent = `Path Prob: ${top.probability}%`;
+        document.getElementById("attackRouteLine").innerHTML = `<span class="text-danger fw-bold">Predicted Path:</span> ${top.path.join(" &rarr; ")}`;
+    }
+}
+
+function renderSandboxCard(sessions, alertTotal) {
+    const running = sessions.filter(s => s.status === "RUNNING");
+    document.getElementById("activeProcBadge").textContent = running.length;
+    document.getElementById("statAlertsCount").textContent = alertTotal;
+    const canKill = ["super_admin", "admin"].includes(USER_ROLE);
+    document.getElementById("sandboxList").innerHTML = sessions.length ? sessions.slice(0, 4).map(s => `
+        <div class="d-flex justify-content-between align-items-center py-1 border-bottom border-secondary border-opacity-10 small mono">
+            <div class="text-truncate" style="max-width:190px;">
+                <span class="${s.alerts_count > 0 ? 'text-danger' : 'text-info'}">&#9679;</span> PID ${s.pid} <span class="text-secondary">${s.command}</span>
+            </div>
+            <div>
+                ${(canKill && s.status === 'RUNNING') ? `<button onclick="killApp(${s.pid})" class="btn btn-coral btn-sm py-0 px-2" style="font-size:10px;">Kill</button>` : `<span class="text-secondary" style="font-size:10px;">${s.status}</span>`}
+            </div>
+        </div>
+    `).join("") : '<div class="text-secondary small">No active sandbox sessions.</div>';
+}
+
+function renderDeceptionCard(dec) {
+    const canAct = ["super_admin", "admin"].includes(USER_ROLE);
+    const topTwo = dec.recommendations.slice(0, 2);
+    const topScore = topTwo.length ? Math.round(topTwo[0].priority_score) : 84;
+    document.getElementById("decoyPctText").textContent = `${topScore}%`;
+    document.getElementById("decoyRing").setAttribute("stroke-dashoffset", (264 * (1 - topScore / 100)).toFixed(1));
+    document.getElementById("weightsLabel").textContent = `W: ${dec.weights.risk_w} / ${dec.weights.centrality_w}`;
+    document.getElementById("deployedCountTxt").textContent = `${dec.weights.deployed_decoys.length} Active`;
+
+    document.getElementById("deceptionCardsMini").innerHTML = topTwo.map(r => `
+        <div class="mb-2">
+            <div class="small fw-semibold text-light text-truncate">${r.target_node} <span class="text-info mono">(Port ${r.trap_port})</span></div>
+            <div class="text-secondary text-truncate" style="font-size:10.5px;">${r.decoy_type}</div>
+            ${canAct ? `<div class="mt-1 d-flex gap-1">
+                <button onclick="sendDecoyFeedback('${r.target_node}','approve')" class="btn btn-cyan btn-sm py-0 px-2" style="font-size:10px;">Approve</button>
+                <button onclick="sendDecoyFeedback('${r.target_node}','reject')" class="btn btn-coral btn-sm py-0 px-2" style="font-size:10px;">Reject</button>
+            </div>` : ''}
+        </div>
+    `).join("");
+}
+
+function renderAlertsTable(alerts) {
+    const canAct = ["super_admin", "admin"].includes(USER_ROLE);
+    document.getElementById("alertsTable").innerHTML = alerts.map(a => `
+        <tr>
+            <td class="mono">#${a.id}</td>
+            <td><span class="badge ${a.severity==='CRITICAL'?'bg-danger':'bg-warning text-dark'}">${a.severity}</span></td>
+            <td class="mono text-info">${a.confidence}%</td>
+            <td>${a.description}</td>
+            <td>${a.status}</td>
+            <td>${(canAct && a.status==='OPEN') ? `<button onclick="resolveAlert(${a.id})" class="btn btn-cyan btn-sm py-0">Quarantine</button>` : '-'}</td>
+        </tr>
+    `).join("");
+}
+
+async function launchApp() { const cmd = document.getElementById("sandboxCmd").value; if (!cmd) return; await fetch("/api/sandbox/launch", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({command: cmd}) }); loadOverview(); }
+function quickLaunch(cmd) { const inp = document.getElementById("sandboxCmd"); if (inp) inp.value = cmd; fetch("/api/sandbox/launch", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({command: cmd}) }).then(() => loadOverview()); }
+async function killApp(pid) { await fetch(`/api/sandbox/terminate/${pid}`, { method: "POST" }); loadOverview(); }
+async function sendDecoyFeedback(node, decision) { await fetch("/api/deception/feedback", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({target_node: node, decision}) }); loadOverview(); }
+async function resolveAlert(id) { await fetch(`/api/alerts/${id}/resolve`, { method: "POST" }); loadOverview(); }
+async function retrainML() { const res = await fetch("/api/ml/retrain", { method: "POST" }); const d = await res.json(); alert(`Dual-ML Models Retrained! Accuracy: ${d.accuracy}%`); loadOverview(); }
+function quickUrlScan(u) {
+    document.getElementById("urlInput").value = u;
+    runUrlScan();
+}
+
+async function runUrlScan() {
+    const urlVal = document.getElementById("urlInput").value.trim();
+    if (!urlVal) return;
+    const out = document.getElementById("urlScanResults");
+    out.innerHTML = `<div class="text-info"><span class="spinner-border spinner-border-sm me-2"></span>Tracing redirects, checking loops & probing errors...</div>`;
+
+    const res = await fetch("/api/scanner/url", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({url: urlVal})
+    });
+    const d = await res.json();
+
+    let html = `<div class="p-2 rounded mb-2 border border-info border-opacity-25 bg-dark">
+        <div class="d-flex justify-content-between">
+            <span>Status: <b class="${d.status_code >= 400 || d.status_code === 0 ? 'text-danger' : 'text-success'}">${d.status_code || 'FAILED'}</b></span>
+            <span>Latency: <b class="text-info">${d.latency_ms} ms</b></span>
+            <span>Risk: <b class="${d.risk_score >= 50 ? 'text-danger' : 'text-warning'}">${d.risk_score}%</b></span>
+        </div>
+        <div class="text-secondary text-truncate mt-1" style="font-size:11px;">Final URL: ${d.final_url || d.url}</div>
+    </div>`;
+
+    if (d.loops.length) {
+        html += `<div class="text-danger fw-bold mt-2">REDIRECT / CLIENT LOOPS (${d.loops.length}):</div>`;
+        html += d.loops.map(l => `<div class="text-danger mb-1">[${l.severity}] ${l.issue}</div>`).join("");
+    } else {
+        html += `<div class="text-success mb-1">[OK] No infinite redirect or client loops detected.</div>`;
+    }
+
+    if (d.errors.length) {
+        html += `<div class="text-warning fw-bold mt-2">HTTP & CONNECTION ERRORS (${d.errors.length}):</div>`;
+        html += d.errors.map(e => `<div class="text-warning mb-1">[${e.severity}] ${e.issue}</div>`).join("");
+    } else {
+        html += `<div class="text-success mb-1">[OK] No HTTP 4xx/5xx or broken asset errors found.</div>`;
+    }
+
+    if (d.redirect_hops.length) {
+        html += `<div class="text-info fw-bold mt-2">REDIRECT HOP TRACE (${d.redirect_hops.length} hops):</div>`;
+        html += d.redirect_hops.map(h => `<div class="text-secondary" style="font-size:11px;">Hop ${h.step} (${h.status}): ${h.from} &rarr; ${h.to}</div>`).join("");
+    }
+
+    if (d.security_warnings.length) {
+        html += `<div class="text-secondary fw-bold mt-2">SECURITY HEADERS & AUDIT (${d.security_warnings.length}):</div>`;
+        html += d.security_warnings.map(w => `<div class="text-secondary" style="font-size:11px;">[${w.severity}] ${w.issue}</div>`).join("");
+    }
+
+    out.innerHTML = html;
+}
+
+async function runCodeScan() { const res = await fetch("/api/scanner/scan", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({code: document.getElementById("codeInput").value}) }); const d = await res.json(); document.getElementById("scanResults").innerHTML = d.findings.length ? d.findings.map(f => `<div class="text-danger mb-1">Line ${f.line} [${f.severity}]: ${f.issue}</div>`).join("") : "<span class='text-success'>Clean: 0 vulnerabilities found.</span>"; }
+async function loadUsers() {
+    const res = await fetch("/api/auth/users"); if (!res.ok) return; const users = await res.json();
+    document.getElementById("usersTable").innerHTML = users.map(u => {
+        const editable = (USER_ROLE === "super_admin" && u.role !== "super_admin") || (USER_ROLE === "admin" && ["user","member"].includes(u.role));
+        return `<tr><td>${u.full_name}</td><td>${u.email}</td><td class="font-monospace text-info small">${u.last_login_ip || "Never Logged In"}</td><td><span class="badge bg-info text-dark">${u.role}</span></td><td>${editable ? `<select onchange="changeRole(${u.id}, this.value)" class="form-select form-select-sm bg-dark border-secondary py-0">${USER_ROLE==='super_admin'?'<option value="admin">admin</option>':''}<option value="user" ${u.role==='user'?'selected':''}>user</option><option value="member" ${u.role==='member'?'selected':''}>member</option></select>` : '<span class="text-secondary">Protected</span>'}</td></tr>`;
+    }).join("");
+}
+async function createUser() {
+    const res = await fetch("/api/auth/users", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ full_name: newFullName.value, email: newEmail.value, password: newPass.value, security_pin: newPin.value, role: newRole.value }) });
+    const d = await res.json(); if (res.ok) { newFullName.value=""; newEmail.value=""; newPass.value=""; newPin.value=""; } alert(res.ok ? "Account Provisioned!" : d.detail); loadOverview();
+}
+async function changeRole(id, new_role) { await fetch(`/api/auth/users/${id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({new_role, is_active: true}) }); loadOverview(); }
+async function logout() { await fetch("/api/auth/logout", { method: "POST" }); window.location.href = "/login"; }
+
+let lastSync = 0;
+const wsProto = window.location.protocol === "https:" ? "wss" : "ws"; const ws = new WebSocket(`${wsProto}://${window.location.host}/api/ws/live`);
+ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+    if (msg.type === "telemetry") {
+        const t = msg.data;
+        const feed = document.getElementById("liveLogFeed");
+        if (feed) {
+            const isThreat = t.ml.is_threat;
+            const item = `<div class="tl-item"><span class="tl-dot ${isThreat ? 'threat' : ''}"></span><div class="text-secondary" style="font-size:10.5px;">${t.timestamp} &bull; PID ${t.pid}</div><div class="${isThreat ? 'text-danger fw-bold' : 'text-info'}">[${t.ml.threat_type}] (${t.ml.ml_confidence}%)</div></div>`;
+            feed.innerHTML = item + feed.innerHTML;
+        }
+        if (t.ml.is_threat && Date.now() - lastSync > 3500) {
+            lastSync = Date.now();
+            loadOverview();
+        }
+    }
+};
+
+loadOverview();
+</script>
+</body>
+</html>
+
+
+

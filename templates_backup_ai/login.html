@@ -1,0 +1,179 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3-Factor Vault | CyberTwin-X</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Plus+Jakarta+Sans:wght@400;600&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: #090514;
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            font-family: 'Plus Jakarta Sans', sans-serif; overflow: hidden;
+        }
+        .orb { position: fixed; border-radius: 50%; filter: blur(95px); opacity: 0.45; z-index: -1; }
+        .orb-1 { width: 420px; height: 420px; background: #ec4899; top: -80px; left: -60px; }
+        .orb-2 { width: 450px; height: 450px; background: #06b6d4; bottom: -100px; right: -80px; }
+        .vault-box {
+            background: rgba(20, 14, 38, 0.78);
+            backdrop-filter: blur(22px);
+            border: 1px solid rgba(236, 72, 153, 0.35);
+            border-radius: 22px; width: 100%; max-width: 440px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+        }
+        .shield-ring {
+            width: 64px; height: 64px; margin: 0 auto 12px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(236,72,153,0.2), rgba(6,182,212,0.2));
+            border: 2px dashed #06b6d4;
+            display: flex; align-items: center; justify-content: center;
+            animation: spinSlow 12s linear infinite;
+        }
+        .shield-ring i { animation: spinRev 12s linear infinite; font-size: 1.7rem; color: #ec4899; }
+        @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+        @keyframes spinRev { 100% { transform: rotate(-360deg); } }
+        .grad-title {
+            font-family: 'Space Grotesk', sans-serif;
+            background: linear-gradient(90deg, #06b6d4, #ec4899);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .step-badge {
+            flex: 1; text-align: center; padding: 7px; border-radius: 9px;
+            font-size: 0.75rem; background: rgba(255,255,255,0.05); color: #94a3b8;
+            border: 1px solid transparent; transition: 0.3s;
+        }
+        .step-badge.active { background: rgba(236,72,153,0.18); color: #f472b6; border-color: #ec4899; font-weight: 700; }
+        .step-badge.done { background: rgba(16,185,129,0.18); color: #34d399; border-color: #10b981; }
+        .form-control {
+            background: rgba(9, 5, 20, 0.85); border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff; padding: 11px 14px; border-radius: 11px;
+        }
+        .form-control:focus {
+            background: rgba(9, 5, 20, 0.98); border-color: #ec4899;
+            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.25);
+        }
+        .btn-aurora {
+            background: linear-gradient(135deg, #ec4899, #06b6d4);
+            color: #fff; font-weight: 700; border: none; padding: 11px; border-radius: 11px;
+            box-shadow: 0 8px 24px rgba(236, 72, 153, 0.35);
+        }
+        .btn-aurora:hover { opacity: 0.92; color: #fff; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+    </style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="vault-box p-4 p-md-5">
+    <div class="text-center mb-3">
+        <div class="shield-ring"><i class="bi bi-shield-lock-fill"></i></div>
+        <a href="/" class="text-decoration-none"><h3 class="fw-bold grad-title mb-0">CYBERTWIN-X</h3></a>
+        <small class="text-secondary">3-Step Zero-Trust Authentication</small>
+    </div>
+
+    <div class="d-flex gap-2 mb-4">
+        <div id="p1" class="step-badge active">1. Password</div>
+        <div id="p2" class="step-badge">2. Gmail OTP</div>
+        <div id="p3" class="step-badge">3. Security PIN</div>
+    </div>
+
+    <div id="alertBox" class="alert d-none py-2 small rounded-3"></div>
+
+    <form id="formStep1" autocomplete="off">
+        <div class="mb-3">
+            <label class="form-label small text-secondary">Email Address</label>
+            <input type="email" id="email" class="form-control" placeholder="Enter registered email" autocomplete="off" required>
+        </div>
+        <div class="mb-4">
+            <label class="form-label small text-secondary">Password</label>
+            <input type="password" id="password" class="form-control" placeholder="Enter password" autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="btn btn-aurora w-100 mb-3">Verify & Send 6-Digit OTP</button>
+        <div class="d-flex justify-content-between small">
+            <a href="/" class="text-secondary text-decoration-none"><i class="bi bi-arrow-left"></i> Back to Home</a>
+            <a href="#" class="text-info text-decoration-none" data-bs-toggle="modal" data-bs-target="#forgotModal">Forgot Password?</a>
+        </div>
+    </form>
+
+    <form id="formStep2" class="d-none" autocomplete="off">
+        <div class="mb-4">
+            <label class="form-label small text-secondary">6-Digit Gmail OTP</label>
+            <input type="text" id="otpCode" maxlength="6" class="form-control text-center fs-4 fw-bold mono" placeholder="000000" autocomplete="off" required>
+        </div>
+        <button type="submit" class="btn btn-aurora w-100">Confirm OTP</button>
+    </form>
+
+    <form id="formStep3" class="d-none" autocomplete="off">
+        <div class="mb-4">
+            <label class="form-label small text-secondary">4-Digit Security PIN</label>
+            <input type="password" id="securityPin" maxlength="4" class="form-control text-center fs-4 fw-bold mono" placeholder="****" autocomplete="off" required>
+        </div>
+        <button type="submit" class="btn btn-aurora w-100">Unlock Command Console</button>
+    </form>
+</div>
+
+<div class="modal fade" id="forgotModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border border-danger border-opacity-50 rounded-4">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h5 class="modal-title text-info fw-bold">Reset Password via Gmail OTP</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="fpAlert" class="alert d-none py-2 small"></div>
+                <input type="email" id="fpEmail" class="form-control mb-2" placeholder="Registered Gmail">
+                <button type="button" id="btnSendFpOtp" class="btn btn-outline-info btn-sm w-100 mb-3">Send 6-Digit Reset OTP</button>
+                <input type="text" id="fpOtp" maxlength="6" class="form-control mono mb-2" placeholder="6-Digit OTP">
+                <input type="password" id="fpNewPass" class="form-control mb-3" placeholder="New Password">
+                <button type="button" id="btnResetPass" class="btn btn-aurora w-100">Reset Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let currentEmail = "";
+function showMsg(id, msg, type="danger") {
+    const el = document.getElementById(id);
+    el.className = `alert alert-${type} py-2 small rounded-3`;
+    el.textContent = msg;
+}
+document.getElementById("formStep1").onsubmit = async (e) => {
+    e.preventDefault();
+    currentEmail = document.getElementById("email").value;
+    const res = await fetch("/api/auth/login/step1", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ email: currentEmail, password: document.getElementById("password").value }) });
+    const data = await res.json();
+    if (res.ok) { showMsg("alertBox", data.message, "success"); formStep1.classList.add("d-none"); formStep2.classList.remove("d-none"); p1.className = "step-badge done"; p2.className = "step-badge active"; }
+    else showMsg("alertBox", data.detail);
+};
+document.getElementById("formStep2").onsubmit = async (e) => {
+    e.preventDefault();
+    const res = await fetch("/api/auth/login/step2", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ email: currentEmail, otp_code: document.getElementById("otpCode").value }) });
+    const data = await res.json();
+    if (res.ok) { showMsg("alertBox", data.message, "success"); formStep2.classList.add("d-none"); formStep3.classList.remove("d-none"); p2.className = "step-badge done"; p3.className = "step-badge active"; }
+    else showMsg("alertBox", data.detail);
+};
+document.getElementById("formStep3").onsubmit = async (e) => {
+    e.preventDefault();
+    const res = await fetch("/api/auth/login/step3", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ email: currentEmail, security_pin: document.getElementById("securityPin").value }) });
+    const data = await res.json();
+    if (res.ok) window.location.href = data.redirect;
+    else showMsg("alertBox", data.detail);
+};
+btnSendFpOtp.onclick = async () => {
+    const res = await fetch("/api/auth/forgot-password/send-otp", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ email: fpEmail.value }) });
+    const data = await res.json();
+    showMsg("fpAlert", res.ok ? data.message : data.detail, res.ok ? "success" : "danger");
+};
+btnResetPass.onclick = async () => {
+    const res = await fetch("/api/auth/forgot-password/reset", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ email: fpEmail.value, otp_code: fpOtp.value, new_password: fpNewPass.value }) });
+    const data = await res.json();
+    showMsg("fpAlert", res.ok ? data.message : data.detail, res.ok ? "success" : "danger");
+};
+</script>
+</body>
+</html>

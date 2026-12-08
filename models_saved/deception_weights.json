@@ -1,7 +1,7 @@
 {
-  "centrality_w": 0.59,
-  "risk_w": 0.41,
-  "approved_count": 27,
+  "centrality_w": 0.53,
+  "risk_w": 0.47,
+  "approved_count": 29,
   "rejected_count": 29,
   "deployed_decoys": [
     "HOST-ENDPOINT",

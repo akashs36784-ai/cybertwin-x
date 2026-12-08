@@ -3,6 +3,7 @@ from sqlalchemy import Column, Integer, String, Boolean, DateTime, Float, Text
 from backend.database.db import Base
 
 class User(Base):
+    last_login_ip = Column(String, default="Never Logged In")
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
     full_name = Column(String(100), nullable=False)

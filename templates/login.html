@@ -26,7 +26,7 @@
         .shield-ring {
             width: 64px; height: 64px; margin: 0 auto 12px;
             border-radius: 50%;
-            background: linear-gradient(135deg, rgba(236,72,153,0.2), rgba(6,182,212,0.2));
+            
             border: 2px dashed #06b6d4;
             display: flex; align-items: center; justify-content: center;
             animation: spinSlow 12s linear infinite;
@@ -36,8 +36,8 @@
         @keyframes spinRev { 100% { transform: rotate(-360deg); } }
         .grad-title {
             font-family: 'Space Grotesk', sans-serif;
-            background: linear-gradient(90deg, #06b6d4, #ec4899);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            
+             
         }
         .step-badge {
             flex: 1; text-align: center; padding: 7px; border-radius: 9px;
@@ -55,13 +55,14 @@
             box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.25);
         }
         .btn-aurora {
-            background: linear-gradient(135deg, #ec4899, #06b6d4);
+            
             color: #fff; font-weight: 700; border: none; padding: 11px; border-radius: 11px;
             box-shadow: 0 8px 24px rgba(236, 72, 153, 0.35);
         }
         .btn-aurora:hover { opacity: 0.92; color: #fff; }
         .mono { font-family: 'JetBrains Mono', monospace; }
     </style>
+    <link rel="stylesheet" href="/static/css/craft-theme.css?v=1">
 </head>
 <body>
 <div class="orb orb-1"></div>

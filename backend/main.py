@@ -12,6 +12,7 @@ from backend.auth.routes import router as auth_router
 from backend.api_routes import router as api_router
 from backend.sandbox.sandbox_manager import sandbox_manager
 from backend.deception.engine import deception_engine
+from backend.owasp_engine import OWASPRuntimeShieldMiddleware, owasp_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -23,10 +24,12 @@ async def lifespan(app: FastAPI):
     task.cancel()
 
 app = FastAPI(title="CyberTwin-X", version="1.0.0", lifespan=lifespan)
+app.add_middleware(OWASPRuntimeShieldMiddleware)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 app.include_router(auth_router)
+app.include_router(owasp_router)
 app.include_router(api_router)
 
 @app.middleware("http")

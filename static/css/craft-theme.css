@@ -1,0 +1,234 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg-canvas: #0b0d11;
+  --bg-surface: #12151c;
+  --bg-elevated: #181c25;
+  --bg-input: #0e1117;
+  --border-subtle: #232834;
+  --border-hover: #353d4f;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --ok: #10b981;
+  --warn: #d97706;
+  --crit: #dc2626;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  background-color: var(--bg-canvas) !important;
+  background-image: radial-gradient(#1c212c 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+  color: var(--text-primary) !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--text-primary) !important;
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
+  text-shadow: none !important;
+}
+
+h1 span, h2 span {
+  background: none !important;
+  -webkit-text-fill-color: #60a5fa !important;
+  color: #60a5fa !important;
+}
+
+p, label, .text-muted, .small, small {
+  color: var(--text-secondary) !important;
+}
+
+code, pre, .font-monospace, .mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace !important;
+}
+
+/* Cards & Panels: Matte finish, 1px hairline border, zero neon glow */
+.card, .panel, .glass-card, .auth-card, .login-card, .feature-card, .metric-card, .soc-card, [class*="card"] {
+  background: var(--bg-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: none !important;
+  transition: border-color 160ms ease, transform 160ms ease !important;
+}
+
+.card:hover, .feature-card:hover, .soc-card:hover {
+  border-color: var(--border-hover) !important;
+}
+
+/* Header / Topbar */
+header, .navbar, .topbar, .app-header {
+  background: rgba(11, 13, 17, 0.92) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+/* Left Sidebar Rail */
+.sidebar, .nav-rail, aside {
+  background: #0e1117 !important;
+  border-right: 1px solid var(--border-subtle) !important;
+  box-shadow: none !important;
+}
+
+.sidebar button, .nav-rail button, .nav-rail a {
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+
+.sidebar button:hover, .nav-rail button:hover, .nav-rail a:hover {
+  background: var(--bg-elevated) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+.sidebar button.active, .nav-rail button.active, .nav-rail .active {
+  background: rgba(37, 99, 235, 0.14) !important;
+  border-color: rgba(59, 130, 246, 0.4) !important;
+  color: #60a5fa !important;
+  box-shadow: none !important;
+}
+
+/* Human-Crafted Buttons (No pink-cyan AI gradients) */
+button, .btn {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 0.875rem !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1), border-color 140ms ease, transform 100ms ease !important;
+}
+
+button:active, .btn:active {
+  transform: translateY(1px) !important;
+}
+
+.btn-primary, button[type="submit"], .cta-btn, .btn-launch, .btn-info {
+  background: var(--accent) !important;
+  background-image: none !important;
+  border: 1px solid #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+.btn-primary:hover, button[type="submit"]:hover, .cta-btn:hover, .btn-launch:hover, .btn-info:hover {
+  background: var(--accent-hover) !important;
+  border-color: #60a5fa !important;
+}
+
+.btn-outline-info, .btn-outline-light, .btn-outline-secondary, .btn-secondary {
+  background: var(--bg-elevated) !important;
+  background-image: none !important;
+  border: 1px solid var(--border-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+.btn-outline-info:hover, .btn-outline-light:hover, .btn-outline-secondary:hover, .btn-secondary:hover {
+  background: #222734 !important;
+  border-color: #475569 !important;
+}
+
+.btn-danger, .btn-outline-danger {
+  background: rgba(220, 38, 38, 0.14) !important;
+  background-image: none !important;
+  border: 1px solid rgba(220, 38, 38, 0.45) !important;
+  color: #f87171 !important;
+}
+
+.btn-danger:hover, .btn-outline-danger:hover {
+  background: rgba(220, 38, 38, 0.24) !important;
+}
+
+.btn-success, .btn-outline-success {
+  background: rgba(16, 185, 129, 0.14) !important;
+  background-image: none !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+  color: #34d399 !important;
+}
+
+/* Inputs & Selects */
+input, select, textarea, .form-control, .form-select {
+  background-color: var(--bg-input) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 7px !important;
+  color: var(--text-primary) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.875rem !important;
+  box-shadow: none !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease !important;
+}
+
+input:focus, select:focus, textarea:focus, .form-control:focus, .form-select:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
+  outline: none !important;
+}
+
+textarea {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 0.82rem !important;
+}
+
+/* Clean Enterprise Tables */
+table, .table {
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+table thead th, .table thead th {
+  background: var(--bg-elevated) !important;
+  color: var(--text-muted) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  padding: 0.7rem 0.85rem !important;
+}
+
+table tbody td, .table tbody td {
+  background: transparent !important;
+  border-bottom: 1px solid #1b202b !important;
+  padding: 0.72rem 0.85rem !important;
+  vertical-align: middle !important;
+}
+
+table tbody tr:hover td, .table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+
+/* Restrained Status Badges */
+.badge {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-weight: 500 !important;
+  font-size: 0.72rem !important;
+  border-radius: 5px !important;
+  padding: 0.28em 0.55em !important;
+  letter-spacing: 0.02em !important;
+  box-shadow: none !important;
+}
+
+/* Subtle, Natural Entrance Animation */
+@keyframes naturalFade {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+main, .container, .container-fluid, .auth-card, .login-card {
+  animation: naturalFade 220ms ease-out;
+}

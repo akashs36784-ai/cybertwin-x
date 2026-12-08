@@ -66,12 +66,12 @@
         body.theme-light .navbar-glass { background: rgba(255, 255, 255, 0.78); border-bottom-color: rgba(0,0,0,0.08); }
         .grad-text {
             font-family: 'Space Grotesk', sans-serif;
-            background: linear-gradient(90deg, var(--accent-2), var(--accent-1), var(--accent-3));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            
+            
+            
         }
         .btn-aurora {
-            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            
             color: #fff !important; font-weight: 700; border: none;
             box-shadow: 0 8px 28px rgba(236, 72, 153, 0.38);
             transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -104,6 +104,7 @@
         .cursor-blink { animation: blink 0.9s infinite; }
         @keyframes blink { 50% { opacity: 0; } }
     </style>
+    <link rel="stylesheet" href="/static/css/craft-theme.css?v=1">
 </head>
 <body>
 <div class="aurora-wrap">
@@ -131,10 +132,10 @@
     <div class="row align-items-center g-5">
         <div class="col-lg-7">
             <span class="badge rounded-pill px-3 py-2 mb-3 mono" style="background:rgba(236,72,153,0.16); color:#f472b6; border:1px solid rgba(236,72,153,0.4);">
-                <i class="bi bi-stars me-1"></i> PATENT-GRADE AUTONOMOUS CYBER DEFENSE
+                <i class="bi bi-stars me-1"></i> CYBERTWIN-X ? SOC & DECEPTION ENGINE
             </span>
             <h1 class="display-4 fw-bold mb-3" style="line-height:1.15;">
-                Neutralize <span class="grad-text" id="typeTarget">Zero-Day Malware</span><span class="cursor-blink text-info">|</span><br>
+                Neutralize <span class="grad-text" id="typeTarget">Zero-Day Malwareareare</span><span class="cursor-blink text-info">|</span><br>
                 Before Impact.
             </h1>
             <p class="lead mb-4" style="color:var(--text-muted);">
@@ -167,7 +168,7 @@
                     <span>Attack Path Mitigation</span><span class="mono text-info">96.4%</span>
                 </div>
                 <div class="progress" style="height:7px; background:rgba(255,255,255,0.1);">
-                    <div class="progress-bar progress-bar-striped progress-bar-animated" style="width:96%; background:linear-gradient(90deg,#ec4899,#06b6d4);"></div>
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" style="width:96%; "></div>
                 </div>
             </div>
         </div>
@@ -197,7 +198,7 @@ function setTheme(cls) {
 setTheme(localStorage.getItem("ct_theme") || "");
 
 // Typewriter Effect
-const words = ["Zero-Day Malware", "Reverse Shells", "Lateral Movement", "Insider Threats"];
+const words = ["Zero-Day Malwareareare", "Reverse Shells", "Lateral Movement", "Insider Threats"];
 let wi = 0, ci = 0, del = false;
 function typeLoop() {
     const target = document.getElementById("typeTarget");
