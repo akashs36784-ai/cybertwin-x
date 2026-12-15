@@ -1,4 +1,4 @@
-﻿import io, csv
+import io, csv
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel

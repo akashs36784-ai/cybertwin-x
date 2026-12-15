@@ -49,7 +49,7 @@ def _cybertwin_safe_joblib_load(path, *args, **kwargs):
             pass
         return obj
 
-﻿import os
+import os
 import re
 import math
 import joblib

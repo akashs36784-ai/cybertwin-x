@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Float, Text
 from backend.database.db import Base
 

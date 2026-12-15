@@ -1,4 +1,4 @@
-﻿import re
+import re
 import ssl
 import time
 import socket

@@ -1,4 +1,4 @@
-﻿import os, json, time, asyncio
+import os, json, time, asyncio
 from datetime import datetime
 import networkx as nx
 from backend.twin_engine.engine import twin_engine
