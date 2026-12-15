@@ -249,25 +249,66 @@
         .btn-coral:hover { background: var(--coral-alert); color: #fff; }
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.25); border-radius: 4px; }
-    </style>
+    
+  #sastSplitGrid, #sastSplitGrid > div, #sastSplitGrid .card, #sastRightResultCard {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+</style>
+
 
 <style id="owaspCustomStyles">
+  @media (max-width: 992px) {
+    #sastSplitGrid { grid-template-columns: 1fr !important; }
+  }
+  .owasp-mini-stat {
+    background: #080d17;
+    border: 1px solid rgba(51, 65, 85, 0.55);
+    border-radius: 8px;
+    padding: 0.5rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
   .owasp-soc-card {
-    background: linear-gradient(180deg, rgba(13, 21, 34, 0.96) 0%, rgba(9, 15, 25, 0.98) 100%) !important;
+    background: linear-gradient(180deg, rgba(13, 21, 34, 0.98) 0%, rgba(9, 14, 23, 0.99) 100%) !important;
     border: 1px solid rgba(56, 189, 248, 0.24) !important;
     border-radius: 12px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(56, 189, 248, 0.12) !important;
-    padding: 1.25rem !important;
-    margin-top: 1.1rem !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(56, 189, 248, 0.14) !important;
+    padding: 1.35rem !important;
+  }
+  .owasp-header-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid rgba(51, 65, 85, 0.45);
+  }
+  .owasp-icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    font-size: 0.85rem;
   }
   .owasp-title {
     color: #38bdf8 !important;
-    font-size: 1.02rem !important;
+    font-size: 1.04rem !important;
     font-weight: 600 !important;
     letter-spacing: -0.01em;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
+  }
+  .owasp-toolbar {
+    margin-bottom: 0.85rem;
   }
   .owasp-shield-pill {
     display: inline-flex;
@@ -295,19 +336,19 @@
     50% { opacity: 0.45; transform: scale(0.85); }
   }
   .owasp-preset-btn {
-    background: rgba(15, 23, 42, 0.9) !important;
+    background: rgba(15, 23, 42, 0.92) !important;
     border: 1px solid rgba(56, 189, 248, 0.28) !important;
     color: #7dd3fc !important;
     font-family: 'JetBrains Mono', monospace !important;
     font-size: 0.72rem !important;
-    padding: 3px 9px !important;
-    border-radius: 5px !important;
+    padding: 4px 10px !important;
+    border-radius: 6px !important;
     transition: all 140ms ease !important;
   }
   .owasp-preset-btn:hover {
-    background: rgba(56, 189, 248, 0.14) !important;
+    background: rgba(56, 189, 248, 0.15) !important;
     border-color: #38bdf8 !important;
-    color: #e0f2fe !important;
+    color: #f0f9ff !important;
   }
   .owasp-preset-btn.warn {
     border-color: rgba(245, 158, 11, 0.35) !important;
@@ -318,11 +359,11 @@
     color: #fda4af !important;
   }
   .owasp-input {
-    background: #070d17 !important;
-    border: 1px solid rgba(71, 85, 105, 0.45) !important;
+    background: #070c15 !important;
+    border: 1px solid rgba(71, 85, 105, 0.48) !important;
     color: #f1f5f9 !important;
     border-radius: 7px !important;
-    padding: 0.5rem 0.75rem !important;
+    padding: 0.55rem 0.8rem !important;
     font-size: 0.84rem !important;
   }
   .owasp-input:focus {
@@ -335,7 +376,7 @@
     color: #ffffff !important;
     font-weight: 600 !important;
     border-radius: 7px !important;
-    padding: 0.5rem 1rem !important;
+    padding: 0.55rem 1rem !important;
   }
   .owasp-run-btn:hover {
     background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 100%) !important;
@@ -343,39 +384,55 @@
   }
   .owasp-kpi-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.65rem;
-    margin-bottom: 0.9rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin-bottom: 1rem;
   }
   @media (max-width: 768px) {
-    .owasp-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .owasp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  .owasp-kpi-box {
-    background: rgba(7, 13, 23, 0.85);
-    border: 1px solid rgba(51, 65, 85, 0.5);
+  .owasp-kpi-card {
+    background: #080d17;
+    border: 1px solid rgba(51, 65, 85, 0.55);
+    border-left-width: 3px;
     border-radius: 8px;
-    padding: 0.55rem 0.75rem;
+    padding: 0.7rem 0.9rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
   }
+  .owasp-kpi-card.accent-cyan { border-left-color: #38bdf8; }
+  .owasp-kpi-card.accent-green { border-left-color: #10b981; }
+  .owasp-kpi-card.accent-amber { border-left-color: #f59e0b; }
+  .owasp-kpi-card.accent-red { border-left-color: #ef4444; }
   .owasp-kpi-label {
     font-size: 0.72rem;
-    color: #94a3b8;
+    font-weight: 600;
+    color: #cbd5e1;
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
+  .owasp-kpi-sub {
+    font-size: 0.7rem;
+    color: #64748b;
+    margin-top: 2px;
+  }
+  .owasp-kpi-big {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
   .owasp-kpi-val {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.95rem;
+    font-size: 0.96rem;
     font-weight: 600;
-    color: #f8fafc;
   }
   .owasp-table-wrap {
-    border: 1px solid rgba(51, 65, 85, 0.5);
-    border-radius: 8px;
+    border: 1px solid rgba(51, 65, 85, 0.55);
+    border-radius: 9px;
     overflow: hidden;
-    background: rgba(7, 13, 23, 0.65);
+    background: #070c15;
   }
   .owasp-table {
     width: 100%;
@@ -383,20 +440,20 @@
     border-collapse: collapse;
   }
   .owasp-table thead th {
-    background: rgba(15, 23, 42, 0.95) !important;
+    background: #0d1422 !important;
     color: #94a3b8 !important;
     font-family: 'JetBrains Mono', monospace !important;
     font-size: 0.71rem !important;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    padding: 0.65rem 0.85rem !important;
+    padding: 0.72rem 0.9rem !important;
     border-bottom: 1px solid rgba(51, 65, 85, 0.65) !important;
   }
   .owasp-table tbody td {
-    padding: 0.65rem 0.85rem !important;
+    padding: 0.72rem 0.9rem !important;
     border-bottom: 1px solid rgba(30, 41, 59, 0.75) !important;
     vertical-align: top !important;
-    font-size: 0.82rem;
+    font-size: 0.83rem;
   }
   .owasp-table tbody tr:hover td {
     background: rgba(56, 189, 248, 0.04) !important;
@@ -407,17 +464,17 @@
     font-size: 0.74rem;
     font-weight: 600;
     color: #7dd3fc;
-    background: rgba(14, 165, 233, 0.1);
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    padding: 2px 7px;
-    border-radius: 5px;
+    background: rgba(14, 165, 233, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 3px 8px;
+    border-radius: 6px;
   }
   .owasp-status-pill {
     display: inline-block;
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.71rem;
     font-weight: 600;
-    padding: 2px 8px;
+    padding: 3px 9px;
     border-radius: 5px;
     letter-spacing: 0.03em;
   }
@@ -425,9 +482,9 @@
   .owasp-warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
   .owasp-fail { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
   .owasp-fix-line {
-    margin-top: 3px;
+    margin-top: 4px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.73rem;
+    font-size: 0.74rem;
     color: #64748b;
   }
 </style>
@@ -686,74 +743,147 @@
                 
 
                 <!-- RIGHT: SAST SOURCE CODE SCANNER -->
-                <div class="col-lg-6">
-                    <div class="soc-card h-100">
+                
+            </div>
+
+
+<div id="sastSplitGrid" style="grid-column: 1 / -1 !important; width: 100% !important; max-width: 100% !important; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 1.25rem !important; align-items: stretch !important; margin-bottom: 1.25rem !important;">
+  <div style="min-width:0;">
+    <div class="soc-card h-100" style="height:100%; margin:0 !important; display:flex; flex-direction:column; justify-content:space-between;">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="fw-bold text-info mb-0"><i class="bi bi-code-slash me-2"></i>Source Code SAST Scanner</h5>
                         </div>
                         <p class="text-secondary small mb-2">Paste Python or backend source code to detect eval(), SQLi, OS command injection, and secrets.</p>
-                        <textarea id="codeInput" rows="8" class="form-control bg-dark border-secondary border-opacity-25 text-light mono small mb-3" placeholder="Paste code snippet here..."></textarea>
+                        <textarea id="codeInput" rows="8" class="form-control bg-dark border-secondary border-opacity-25 text-light mono small mb-3" placeholder="Paste code snippet here..." style="min-height:215px; height:215px; resize:vertical;"></textarea>
                         <button onclick="runCodeScan()" class="btn btn-cyan px-4 mb-3">Run Code Scan</button>
-                        <div id="scanResults" class="mono small" style="max-height:220px; overflow-y:auto;"></div>
+                        <div id="scanResults" class="mono small" style="display:none !important;"></div>
                     </div>
-                </div>
-            </div>
-        
+  </div>
+  <div style="min-width:0;">
+    <div class="soc-card h-100" id="sastRightResultCard" style="height:100%; margin:0 !important; display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+          <div class="owasp-title" style="margin:0;">
+            <span>&#128269; SAST Vulnerability Report</span>
+          </div>
+          <span id="sastRightStatusBadge" class="owasp-status-pill owasp-pass">READY</span>
+        </div>
+        <p class="text-muted small mb-3">Real-time AST &amp; Bandit static analysis output from the left code editor.</p>
 
+        <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; margin-bottom: 0.85rem;">
+          <div class="owasp-mini-stat">
+            <span class="owasp-kpi-label">Issues Found</span>
+            <span class="owasp-kpi-val text-success" id="sastRightIssueCount">0</span>
+          </div>
+          <div class="owasp-mini-stat">
+            <span class="owasp-kpi-label">Risk Severity</span>
+            <span class="owasp-kpi-val text-success" id="sastRightSeverity">SAFE</span>
+          </div>
+          <div class="owasp-mini-stat">
+            <span class="owasp-kpi-label">Analyzer</span>
+            <span class="owasp-kpi-val text-info" style="font-size:0.8rem;">AST + BANDIT</span>
+          </div>
+        </div>
+      </div>
 
-
-
-<div class="owasp-soc-card" id="owaspTop10Card">
-  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+      <div id="sastRightOutput" style="flex:1; background:#070c15; border:1px solid rgba(56,189,248,0.18); border-radius:8px; padding:0.9rem; min-height:175px; max-height:230px; overflow-y:auto; font-family:'JetBrains Mono', monospace; font-size:0.8rem; line-height:1.55;">
+        <div class="text-muted">Paste Python or backend source code on the left and click <strong>Run Code Scan</strong> to view live findings here.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="owasp-soc-card" id="owaspTop10Card" style="grid-column: 1 / -1; width: 100%; margin-top: 0 !important;">
+  <div class="owasp-header-bar">
     <div>
       <div class="owasp-title">
-        <span>&#128737; OWASP Top 10 (A01&ndash;A10) Compliance &amp; Runtime Shield</span>
+        <span class="owasp-icon-badge">&#128737;</span>
+        <span>OWASP Top 10 (A01&ndash;A10) Compliance &amp; Runtime Shield</span>
       </div>
-      <small class="text-muted">Full-spectrum live URL &amp; source code auditor with active A03 Injection, A05 Header, A07 Rate-Limit &amp; A10 SSRF protection.</small>
+      <div class="text-muted small mt-1">Full-spectrum live URL &amp; source code auditor with active A03 Injection, A05 Header, A07 Rate-Limit &amp; A10 SSRF protection.</div>
     </div>
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      
       <span class="owasp-shield-pill"><span class="owasp-pulse-dot"></span>ACTIVE SHIELD: ON</span>
       <span id="owaspScoreBadge" class="owasp-cat-tag">Readiness: --</span>
     </div>
   </div>
 
-  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <span class="small text-muted">Quick Presets:</span>
-    <button type="button" class="owasp-preset-btn" onclick="setOwaspPreset('https://example.com', '')">Audit Live URL</button>
-    <button type="button" class="owasp-preset-btn warn" onclick="setOwaspPreset('http://169.254.169.254/latest/meta-data/', '')">Test SSRF Guard (A10)</button>
-    <button type="button" class="owasp-preset-btn crit" onclick="setOwaspPreset('', 'API_KEY = &quot;sk_live_987654321&quot;
-result = eval(user_input)
-cursor.execute(f&quot;SELECT * FROM users WHERE id={uid}&quot;)')">Test Vulnerable Code (A02/A03)</button>
+  <div class="owasp-toolbar">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="small text-muted fw-medium">Quick Presets:</span>
+      <button type="button" class="owasp-preset-btn" onclick="setOwaspPreset('https://example.com', '')">Audit Live URL</button>
+      <button type="button" class="owasp-preset-btn warn" onclick="setOwaspPreset('http://169.254.169.254/latest/meta-data/', '')">Test SSRF Guard (A10)</button>
+      <button type="button" class="owasp-preset-btn crit" onclick="setOwaspPreset('', 'API_KEY = &quot;sk_live_987654321&quot;\nresult = eval(user_input)\ncursor.execute(f&quot;SELECT * FROM users WHERE id={uid}&quot;)')">Test Vulnerable Code (A02/A03)</button>
+    </div>
   </div>
 
   <div class="row g-2 mb-3">
-    <div class="col-md-5">
+    <div class="col-lg-5">
       <input type="text" id="owaspTargetUrl" class="form-control owasp-input" placeholder="Target URL (e.g., https://example.com)">
     </div>
-    <div class="col-md-5">
+    <div class="col-lg-5">
       <input type="text" id="owaspCodeSnippet" class="form-control owasp-input font-monospace" placeholder="Optional Python/Backend code snippet to inspect">
     </div>
-    <div class="col-md-2 d-grid">
+    <div class="col-lg-2 d-grid">
       <button type="button" id="runOwaspBtn" onclick="runOwaspAudit()" class="btn owasp-run-btn">Run OWASP Audit</button>
     </div>
   </div>
 
+  
+  <div id="owaspTelemetryStrip" style="display:grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:0.65rem; margin-bottom:0.85rem; background:#060a12; border:1px solid rgba(56,189,248,0.18); border-radius:8px; padding:0.65rem 0.85rem;">
+    <div>
+      <div class="owasp-kpi-sub">Resolved Target IP</div>
+      <div class="font-monospace small text-light fw-semibold" id="owaspTelIp">--</div>
+    </div>
+    <div>
+      <div class="owasp-kpi-sub">TLS / SSL Posture</div>
+      <div class="font-monospace small text-info fw-semibold" id="owaspTelTls">--</div>
+    </div>
+    <div>
+      <div class="owasp-kpi-sub">Edge / WAF Stack</div>
+      <div class="font-monospace small text-light fw-semibold" id="owaspTelWaf">--</div>
+    </div>
+    <div>
+      <div class="owasp-kpi-sub">Header Security Grade</div>
+      <div class="font-monospace small text-warning fw-semibold" id="owaspTelGrade">--</div>
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <div class="owasp-kpi-sub">Probe Latency</div>
+        <div class="font-monospace small text-success fw-semibold" id="owaspTelLatency">--</div>
+      </div>
+      <button type="button" id="owaspExportJsonBtn" onclick="exportOwaspJson()" class="owasp-preset-btn" style="display:none;">Export JSON</button>
+    </div>
+  </div>
+
   <div class="owasp-kpi-grid">
-    <div class="owasp-kpi-box">
-      <span class="owasp-kpi-label">Compliance</span>
-      <span class="owasp-kpi-val text-info" id="owaspKpiScore">--</span>
+    <div class="owasp-kpi-card accent-cyan">
+      <div>
+        <div class="owasp-kpi-label">Compliance Score</div>
+        <div class="owasp-kpi-sub">OWASP A01&ndash;A10 Index</div>
+      </div>
+      <div class="owasp-kpi-big text-info" id="owaspKpiScore">--</div>
     </div>
-    <div class="owasp-kpi-box">
-      <span class="owasp-kpi-label">Passed</span>
-      <span class="owasp-kpi-val text-success" id="owaspKpiPass">0</span>
+    <div class="owasp-kpi-card accent-green">
+      <div>
+        <div class="owasp-kpi-label">Controls Passed</div>
+        <div class="owasp-kpi-sub">Verified &amp; Hardened</div>
+      </div>
+      <div class="owasp-kpi-big text-success" id="owaspKpiPass">0</div>
     </div>
-    <div class="owasp-kpi-box">
-      <span class="owasp-kpi-label">Warnings</span>
-      <span class="owasp-kpi-val text-warning" id="owaspKpiWarn">0</span>
+    <div class="owasp-kpi-card accent-amber">
+      <div>
+        <div class="owasp-kpi-label">Warnings</div>
+        <div class="owasp-kpi-sub">Hardening Advisories</div>
+      </div>
+      <div class="owasp-kpi-big text-warning" id="owaspKpiWarn">0</div>
     </div>
-    <div class="owasp-kpi-box">
-      <span class="owasp-kpi-label">Critical Fails</span>
-      <span class="owasp-kpi-val text-danger" id="owaspKpiFail">0</span>
+    <div class="owasp-kpi-card accent-red">
+      <div>
+        <div class="owasp-kpi-label">Critical Fails</div>
+        <div class="owasp-kpi-sub">Immediate Action</div>
+      </div>
+      <div class="owasp-kpi-big text-danger" id="owaspKpiFail">0</div>
     </div>
   </div>
 
@@ -762,17 +892,18 @@ cursor.execute(f&quot;SELECT * FROM users WHERE id={uid}&quot;)')">Test Vulnerab
       <thead>
         <tr>
           <th style="width: 115px;">Category</th>
-          <th style="width: 240px;">OWASP Risk Domain</th>
-          <th style="width: 95px;">Status</th>
+          <th style="width: 245px;">OWASP Risk Domain</th>
+          <th style="width: 100px;">Status</th>
           <th>Audit Finding &amp; Remediation</th>
         </tr>
       </thead>
       <tbody id="owaspResultsBody">
-        <tr><td colspan="4" class="text-muted small">Select a quick preset or enter a URL / code snippet, then click <strong>Run OWASP Audit</strong> to evaluate A01&ndash;A10 posture.</td></tr>
+        <tr><td colspan="4" class="text-muted small py-3">Select a quick preset or enter a target URL / code snippet, then click <strong>Run OWASP Audit</strong> to evaluate A01&ndash;A10 posture.</td></tr>
       </tbody>
     </table>
   </div>
 </div>
+
 
 </div>
         {% endif %}
@@ -1079,9 +1210,20 @@ loadOverview();
 </script>
 
 <script>
+window._lastOwaspReport = null;
+
 function setOwaspPreset(url, code) {
   document.getElementById("owaspTargetUrl").value = url;
   document.getElementById("owaspCodeSnippet").value = code;
+}
+
+function exportOwaspJson() {
+  if (!window._lastOwaspReport) return;
+  const blob = new Blob([JSON.stringify(window._lastOwaspReport, null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "cybertwin_x_owasp_audit.json";
+  a.click();
 }
 
 async function runOwaspAudit() {
@@ -1092,8 +1234,8 @@ async function runOwaspAudit() {
   const source_code = document.getElementById("owaspCodeSnippet").value;
 
   btn.disabled = true;
-  btn.textContent = "Scanning A01-A10...";
-  tbody.innerHTML = '<tr><td colspan="4" class="text-info font-monospace small">Executing 10-layer OWASP security inspection...</td></tr>';
+  btn.textContent = "Probing Target...";
+  tbody.innerHTML = '<tr><td colspan="4" class="text-info font-monospace small">Running concurrent DNS, TLS, WAF, header &amp; OWASP A01-A10 audit...</td></tr>';
 
   try {
     const res = await fetch("/api/owasp/audit", {
@@ -1103,6 +1245,20 @@ async function runOwaspAudit() {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Audit failed");
+
+    window._lastOwaspReport = data;
+    const exportBtn = document.getElementById("owaspExportJsonBtn");
+    if (exportBtn) exportBtn.style.display = "inline-block";
+
+    if (data.telemetry) {
+      const t = data.telemetry;
+      document.getElementById("owaspTelIp").textContent = t.resolved_ip || "--";
+      const tlsTxt = t.tls_days_left !== null ? `${t.tls_version} (${t.tls_days_left}d left)` : (t.tls_version || "--");
+      document.getElementById("owaspTelTls").textContent = tlsTxt;
+      document.getElementById("owaspTelWaf").textContent = t.waf_cdn || "--";
+      document.getElementById("owaspTelGrade").textContent = t.header_grade || "--";
+      document.getElementById("owaspTelLatency").textContent = t.latency_ms ? `${t.latency_ms} ms (${t.redirect_hops} hops)` : "--";
+    }
 
     document.getElementById("owaspKpiScore").textContent = data.compliance_score + "%";
     document.getElementById("owaspKpiPass").textContent = data.summary.pass;
@@ -1131,6 +1287,82 @@ async function runOwaspAudit() {
     btn.textContent = "Run OWASP Audit";
   }
 }
+</script>
+
+
+
+<script id="sastRightMirrorScript">
+(function() {
+  const srcId = "scanResults";
+  let lastSnapshot = "";
+
+  function renderRightSast() {
+    const srcEl = document.getElementById(srcId);
+    const targetEl = document.getElementById("sastRightOutput");
+    const badgeEl = document.getElementById("sastRightStatusBadge");
+    const countEl = document.getElementById("sastRightIssueCount");
+    const sevEl = document.getElementById("sastRightSeverity");
+    if (!srcEl || !targetEl) return;
+
+    srcEl.style.setProperty("display", "none", "important");
+    const raw = (srcEl.innerText || srcEl.textContent || "").trim();
+    if (!raw || raw === lastSnapshot) return;
+    lastSnapshot = raw;
+
+    if (/scanning/i.test(raw)) {
+      badgeEl.textContent = "SCANNING...";
+      badgeEl.className = "owasp-cat-tag";
+      targetEl.innerHTML = '<div class="text-info">Analyzing AST nodes, dangerous sinks, and hardcoded secrets...</div>';
+      return;
+    }
+
+    if (/clean|0 vulnerabilities/i.test(raw)) {
+      badgeEl.textContent = "CLEAN";
+      badgeEl.className = "owasp-status-pill owasp-pass";
+      countEl.textContent = "0";
+      countEl.className = "owasp-kpi-val text-success";
+      sevEl.textContent = "SAFE";
+      sevEl.className = "owasp-kpi-val text-success";
+      targetEl.innerHTML = `
+        <div class="p-2 rounded mb-2" style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.32); color:#34d399;">
+          &#10003; ${raw.replace(/</g, "&lt;")}
+        </div>
+        <div class="text-muted small">No eval()/exec(), SQL string interpolation, command injection, or hardcoded credentials detected.</div>
+      `;
+      return;
+    }
+
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const hasCrit = lines.some(l => /critical/i.test(l));
+    badgeEl.textContent = hasCrit ? "CRITICAL FOUND" : "ISSUES FOUND";
+    badgeEl.className = hasCrit ? "owasp-status-pill owasp-fail" : "owasp-status-pill owasp-warn";
+    countEl.textContent = String(lines.length);
+    countEl.className = hasCrit ? "owasp-kpi-val text-danger" : "owasp-kpi-val text-warning";
+    sevEl.textContent = hasCrit ? "CRITICAL" : "HIGH";
+    sevEl.className = hasCrit ? "owasp-kpi-val text-danger" : "owasp-kpi-val text-warning";
+
+    targetEl.innerHTML = lines.map(line => {
+      const isCrit = /critical/i.test(line);
+      const pillCls = isCrit ? "owasp-fail" : "owasp-warn";
+      const label = isCrit ? "CRITICAL" : "WARN";
+      return `<div class="mb-2 pb-2" style="border-bottom:1px solid rgba(30,41,59,0.8);">
+        <span class="owasp-status-pill ${pillCls} me-2">${label}</span>
+        <span style="color:#f8fafc;">${line.replace(/</g, "&lt;")}</span>
+      </div>`;
+    }).join("");
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const srcEl = document.getElementById(srcId);
+    if (srcEl) {
+      srcEl.style.setProperty("display", "none", "important");
+      const obs = new MutationObserver(renderRightSast);
+      obs.observe(srcEl, { childList: true, subtree: true, characterData: true });
+      renderRightSast();
+    }
+    setInterval(renderRightSast, 300);
+  });
+})();
 </script>
 
 </body>
