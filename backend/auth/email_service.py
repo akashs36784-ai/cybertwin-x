@@ -1,9 +1,15 @@
 import json
 import os
+import secrets
 import smtplib
 import urllib.request
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+
+
+def generate_6_digit_otp() -> str:
+    """Cryptographically secure 6-digit numeric OTP generate karta hai."""
+    return str(secrets.randbelow(900000) + 100000)
 
 
 def _build_otp_html(otp_code: str) -> str:
@@ -19,7 +25,7 @@ def _build_otp_html(otp_code: str) -> str:
     """
 
 
-def generate_6_digit_otp(*args, **kwargs) -> bool:
+def send_otp_email(*args, **kwargs) -> bool:
     to_email = (
         kwargs.get("to_email")
         or kwargs.get("email")
@@ -40,7 +46,7 @@ def generate_6_digit_otp(*args, **kwargs) -> bool:
     app_pass = (os.getenv("GMAIL_APP_PASSWORD") or "").replace(" ", "").strip()
     html_body = _build_otp_html(str(otp_code))
 
-    # 1. HTTPS Relay (Works on Render Free Tier via Port 443)
+    # 1. HTTPS Relay (Works on Render Cloud via Port 443)
     if webhook_url:
         try:
             payload = json.dumps({
@@ -86,13 +92,9 @@ def generate_6_digit_otp(*args, **kwargs) -> bool:
     return False
 
 
-def send_otp_email(*args, **kwargs) -> bool:
-    return generate_6_digit_otp(*args, **kwargs)
-
-
 def send_otp(*args, **kwargs) -> bool:
-    return generate_6_digit_otp(*args, **kwargs)
+    return send_otp_email(*args, **kwargs)
 
 
 def send_email(*args, **kwargs) -> bool:
-    return generate_6_digit_otp(*args, **kwargs)
+    return send_otp_email(*args, **kwargs)
