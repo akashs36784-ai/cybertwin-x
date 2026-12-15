@@ -19,19 +19,34 @@ def _build_otp_html(otp_code: str) -> str:
     """
 
 
-def generate_6_digit_otp(to_email: str, otp_code: str, subject: str = "CyberTwin-X Zero-Trust OTP Code") -> bool:
-    webhook_url = (os.getenv("GMAIL_WEBHOOK_URL") or "").strip()
+def generate_6_digit_otp(*args, **kwargs) -> bool:
+    to_email = (
+        kwargs.get("to_email")
+        or kwargs.get("email")
+        or kwargs.get("recipient")
+        or kwargs.get("recipient_email")
+        or (args[0] if len(args) > 0 else "")
+    )
+    otp_code = (
+        kwargs.get("otp_code")
+        or kwargs.get("otp")
+        or kwargs.get("code")
+        or (args[1] if len(args) > 1 else "")
+    )
+    subject = kwargs.get("subject") or (args[2] if len(args) > 2 else "CyberTwin-X Zero-Trust OTP Code")
+
+    webhook_url = (os.getenv("GMAIL_WEBHOOK_URL") or "").strip().strip('"').strip("'")
     sender = (os.getenv("GMAIL_SENDER") or "").strip()
     app_pass = (os.getenv("GMAIL_APP_PASSWORD") or "").replace(" ", "").strip()
     html_body = _build_otp_html(str(otp_code))
 
-    # 1. HTTPS Relay (Render Free Tier Port 443)
+    # 1. HTTPS Relay (Works on Render Free Tier via Port 443)
     if webhook_url:
         try:
             payload = json.dumps({
-                "to": to_email,
+                "to": str(to_email),
                 "otp": str(otp_code),
-                "subject": subject,
+                "subject": str(subject),
                 "html": html_body,
             }).encode("utf-8")
             req = urllib.request.Request(
@@ -40,28 +55,29 @@ def generate_6_digit_otp(to_email: str, otp_code: str, subject: str = "CyberTwin
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=12) as resp:
+            with urllib.request.urlopen(req, timeout=15) as resp:
                 body = resp.read().decode("utf-8", errors="ignore")
-                if resp.status in (200, 302) and '"ok":false' not in body.replace(" ", ""):
-                    print(f"[OTP HTTPS Relay] Sent OTP to {to_email}")
+                if '"ok":true' in body.replace(" ", "").lower():
+                    print(f"[OTP HTTPS Relay] SUCCESS -> {to_email}")
                     return True
+                print(f"[OTP HTTPS Relay] Unexpected response: {body[:200]}")
         except Exception as exc:
             print(f"[OTP HTTPS Relay Error] {exc}")
 
-    # 2. Local SMTP Fallback (Localhost)
+    # 2. Local SMTP Fallback (Works on localhost)
     if sender and app_pass:
         try:
             msg = MIMEMultipart("alternative")
-            msg["Subject"] = subject
+            msg["Subject"] = str(subject)
             msg["From"] = f"CyberTwin-X SOC <{sender}>"
-            msg["To"] = to_email
+            msg["To"] = str(to_email)
             msg.attach(MIMEText(f"Your CyberTwin-X OTP code is: {otp_code}", "plain"))
             msg.attach(MIMEText(html_body, "html"))
 
             with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=6) as server:
                 server.login(sender, app_pass)
-                server.sendmail(sender, [to_email], msg.as_string())
-            print(f"[OTP SMTP] Sent OTP to {to_email}")
+                server.sendmail(sender, [str(to_email)], msg.as_string())
+            print(f"[OTP SMTP] SUCCESS -> {to_email}")
             return True
         except Exception as exc:
             print(f"[OTP SMTP Blocked/Failed] {exc}")
@@ -70,5 +86,13 @@ def generate_6_digit_otp(to_email: str, otp_code: str, subject: str = "CyberTwin
     return False
 
 
-def send_otp_email(*args, **kwargs):
+def send_otp_email(*args, **kwargs) -> bool:
+    return generate_6_digit_otp(*args, **kwargs)
+
+
+def send_otp(*args, **kwargs) -> bool:
+    return generate_6_digit_otp(*args, **kwargs)
+
+
+def send_email(*args, **kwargs) -> bool:
     return generate_6_digit_otp(*args, **kwargs)
