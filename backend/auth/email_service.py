@@ -33,12 +33,24 @@ def send_otp_email(*args, **kwargs) -> bool:
         or kwargs.get("recipient_email")
         or (args[0] if len(args) > 0 else "")
     )
-    otp_code = (
-        kwargs.get("otp_code")
-        or kwargs.get("otp")
-        or kwargs.get("code")
-        or (args[1] if len(args) > 1 else "")
-    )
+    otp_code = None
+    for k in ("otp_code", "otp", "code", "verification_code", "pin", "token"):
+        val = kwargs.get(k)
+        if val is not None and not isinstance(val, bool) and str(val).strip():
+            otp_code = str(val).strip()
+            break
+    if not otp_code:
+        for arg in args[1:]:
+            if arg is not None and not isinstance(arg, bool) and str(arg).strip().isdigit():
+                otp_code = str(arg).strip()
+                break
+    if not otp_code:
+        for arg in args[1:]:
+            if arg is not None and not isinstance(arg, bool) and str(arg).strip():
+                otp_code = str(arg).strip()
+                break
+    if not otp_code:
+        otp_code = generate_6_digit_otp()
     subject = kwargs.get("subject") or (args[2] if len(args) > 2 else "CyberTwin-X Zero-Trust OTP Code")
 
     webhook_url = (os.getenv("GMAIL_WEBHOOK_URL") or "").strip().strip('"').strip("'")
