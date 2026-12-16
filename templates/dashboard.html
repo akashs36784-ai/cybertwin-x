@@ -489,6 +489,8 @@
   }
 </style>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
 <body>
 
@@ -1362,6 +1364,331 @@ async function runOwaspAudit() {
     }
     setInterval(renderRightSast, 300);
   });
+})();
+</script>
+
+
+<script>
+(function initCyberTwin3D() {
+  let scene, camera, renderer, controls, animId;
+  let zoneMeshes = [];
+  let beamMeshes = [];
+  let packetMeshes = [];
+  let beaconRing = null;
+  let autoOrbit = true;
+  let latestTraceData = null;
+
+  const ZONE_COORDS = [
+    { x: -6.4, z: 3.2, color: 0x3b82f6, label: "Z1: Edge WAF" },
+    { x: -3.2, z: 1.4, color: 0x2c4257, label: "Z2: API Gateway" },
+    { x:  0.0, z: 0.0, color: 0xe85342, label: "Z3: DMZ Honeypot" },
+    { x:  3.3, z: -1.5, color: 0x475569, label: "Z4: Auth Vault" },
+    { x:  6.5, z: -3.2, color: 0x0f9d58, label: "Z5: Crown Jewel DB" }
+  ];
+
+  function setupScene() {
+    const container = document.getElementById("ctx-3d-viewport");
+    if (!container || typeof THREE === "undefined") return;
+
+    scene = new THREE.Scene();
+
+    const w = container.clientWidth || 760;
+    const h = container.clientHeight || 410;
+    camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+    camera.position.set(0, 10.5, 14.5);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.insertBefore(renderer.domElement, container.firstChild);
+
+    if (THREE.OrbitControls) {
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.maxPolarAngle = Math.PI / 2.15;
+      controls.minDistance = 7;
+      controls.maxDistance = 24;
+      controls.autoRotate = autoOrbit;
+      controls.autoRotateSpeed = 0.65;
+    }
+
+    // Studio Lighting (Windpo Clean Architectural Look)
+    const ambient = new THREE.AmbientLight(0xffffff, 0.78);
+    scene.add(ambient);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.72);
+    dirLight.position.set(10, 18, 12);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.35);
+    rimLight.position.set(-10, 8, -10);
+    scene.add(rimLight);
+
+    // Architectural Base Platform & Grid
+    const baseGeo = new THREE.BoxGeometry(17.5, 0.35, 10.5);
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6, metalness: 0.05 });
+    const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+    baseMesh.position.y = -0.2;
+    baseMesh.receiveShadow = true;
+    scene.add(baseMesh);
+
+    const grid = new THREE.GridHelper(17, 17, 0xcbd5e1, 0xe2e8f0);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    // Build 5 Distinct 3D Infrastructure Nodes
+    ZONE_COORDS.forEach((cfg, idx) => {
+      const group = new THREE.Group();
+      group.position.set(cfg.x, 0, cfg.z);
+      group.userData = { zoneStep: idx + 1 };
+
+      // Pad under each node
+      const pad = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 0.12, 2.1),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 })
+      );
+      pad.position.y = 0.06;
+      pad.receiveShadow = true;
+      group.add(pad);
+
+      let mainMesh;
+      if (idx === 0) {
+        // Zone 1: Edge Firewall Barrier Wall + Gateway Pillar
+        mainMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.45, 1.85, 1.8),
+          new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35 })
+        );
+        mainMesh.position.y = 1.0;
+      } else if (idx === 1) {
+        // Zone 2: Dual Web & API Server Blades
+        mainMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(1.25, 2.1, 1.25),
+          new THREE.MeshStandardMaterial({ color: 0x2c4257, roughness: 0.35 })
+        );
+        mainMesh.position.y = 1.12;
+      } else if (idx === 2) {
+        // Zone 3: DMZ Honeypot Decoy Octagonal Trap
+        mainMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.85, 0.95, 1.9, 8),
+          new THREE.MeshStandardMaterial({ color: 0xe85342, roughness: 0.3 })
+        );
+        mainMesh.position.y = 1.02;
+      } else if (idx === 3) {
+        // Zone 4: Zero-Trust Auth Vault Cube
+        mainMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(1.35, 1.75, 1.35),
+          new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.3 })
+        );
+        mainMesh.position.y = 0.95;
+      } else {
+        // Zone 5: Crown Jewel Database (3 Stacked Cylinders)
+        const dbGroup = new THREE.Group();
+        for (let c = 0; c < 3; c++) {
+          const disc = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.88, 0.88, 0.45, 24),
+            new THREE.MeshStandardMaterial({ color: 0x0f9d58, roughness: 0.28 })
+          );
+          disc.position.y = 0.42 + c * 0.56;
+          disc.castShadow = true;
+          dbGroup.add(disc);
+        }
+        mainMesh = dbGroup;
+      }
+
+      if (mainMesh.isMesh) mainMesh.castShadow = true;
+      group.add(mainMesh);
+      scene.add(group);
+      zoneMeshes.push({ group, mainMesh, pad, step: idx + 1 });
+    });
+
+    // Connection Pathways & Animated Threat Packets
+    for (let i = 0; i < ZONE_COORDS.length - 1; i++) {
+      const a = ZONE_COORDS[i];
+      const b = ZONE_COORDS[i + 1];
+      const start = new THREE.Vector3(a.x, 0.35, a.z);
+      const end = new THREE.Vector3(b.x, 0.35, b.z);
+      const curve = new THREE.LineCurve3(start, end);
+      const tubeGeo = new THREE.TubeGeometry(curve, 8, 0.065, 8, false);
+      const tubeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.4 });
+      const tube = new THREE.Mesh(tubeGeo, tubeMat);
+      scene.add(tube);
+      beamMeshes.push({ tube, fromStep: i + 1, toStep: i + 2 });
+
+      const pkt = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0xe85342 })
+      );
+      scene.add(pkt);
+      packetMeshes.push({ mesh: pkt, start, end, progress: (i * 0.25) % 1, toStep: i + 2 });
+    }
+
+    // Pulsing Beacon Ring around Attacker's Current Zone
+    beaconRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.15, 1.42, 32),
+      new THREE.MeshBasicMaterial({ color: 0xe85342, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+    );
+    beaconRing.rotation.x = -Math.PI / 2;
+    beaconRing.position.set(0, 0.16, 0);
+    scene.add(beaconRing);
+
+    // Click Raycaster on 3D Nodes
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    renderer.domElement.addEventListener("click", (ev) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(scene.children, true);
+      for (const h of hits) {
+        let obj = h.object;
+        while (obj && !obj.userData.zoneStep) obj = obj.parent;
+        if (obj && obj.userData.zoneStep && latestTraceData) {
+          const zInfo = (latestTraceData.zones || []).find(z => z.step === obj.userData.zoneStep);
+          if (zInfo) {
+            document.getElementById("ctx-3d-callout").textContent =
+              "ZONE 0" + zInfo.step + " (" + zInfo.name + "): " + zInfo.badge + " ? " + zInfo.subtitle;
+          }
+          break;
+        }
+      }
+    });
+
+    // Responsive ResizeObserver
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => {
+        const nw = container.clientWidth;
+        const nh = container.clientHeight;
+        if (nw > 0 && nh > 0) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      }).observe(container);
+    }
+
+    createFloatingPins();
+    animate();
+  }
+
+  function createFloatingPins() {
+    const layer = document.getElementById("ctx-3d-labels");
+    if (!layer) return;
+    layer.innerHTML = ZONE_COORDS.map((z, idx) =>
+      `<div id="ctx-pin-${idx + 1}" class="ctx-3d-pin">${z.label}</div>`
+    ).join("");
+  }
+
+  function updatePinsPosition() {
+    const container = document.getElementById("ctx-3d-viewport");
+    if (!container || !camera) return;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+
+    ZONE_COORDS.forEach((cfg, idx) => {
+      const pin = document.getElementById("ctx-pin-" + (idx + 1));
+      if (!pin) return;
+      const vec = new THREE.Vector3(cfg.x, 2.55, cfg.z);
+      vec.project(camera);
+      const x = (vec.x * 0.5 + 0.5) * w;
+      const y = (-(vec.y * 0.5) + 0.5) * h;
+      pin.style.left = x + "px";
+      pin.style.top = y + "px";
+      pin.style.display = vec.z > 1 ? "none" : "block";
+    });
+  }
+
+  function setMeshColor(meshObj, hexColor) {
+    if (!meshObj) return;
+    if (meshObj.isMesh && meshObj.material) {
+      meshObj.material.color.setHex(hexColor);
+    } else if (meshObj.children) {
+      meshObj.children.forEach(c => setMeshColor(c, hexColor));
+    }
+  }
+
+  window.ctxSync3DTrace = function(data) {
+    latestTraceData = data;
+    const stage = data.current_stage || 3;
+
+    zoneMeshes.forEach(zm => {
+      const pin = document.getElementById("ctx-pin-" + zm.step);
+      if (zm.step < stage) {
+        setMeshColor(zm.mainMesh, 0xd97706); // Breached / Traversed Amber-Coral
+        zm.pad.material.color.setHex(0xfee2e2);
+        if (pin) { pin.className = "ctx-3d-pin breached"; pin.textContent = "Z" + zm.step + ": BYPASSED"; }
+      } else if (zm.step === stage) {
+        setMeshColor(zm.mainMesh, 0xe85342); // Active Attacker Position Coral-Red
+        zm.pad.material.color.setHex(0xfecaca);
+        if (beaconRing) {
+          const coord = ZONE_COORDS[zm.step - 1];
+          beaconRing.position.set(coord.x, 0.16, coord.z);
+        }
+        if (pin) { pin.className = "ctx-3d-pin active_here"; pin.textContent = "Z" + zm.step + ": ATTACKER HERE"; }
+      } else {
+        setMeshColor(zm.mainMesh, zm.step === 5 ? 0x0f9d58 : 0x475569); // Protected Safe
+        zm.pad.material.color.setHex(0xe2e8f0);
+        if (pin) { pin.className = "ctx-3d-pin protected"; pin.textContent = "Z" + zm.step + ": SAFE"; }
+      }
+    });
+
+    beamMeshes.forEach(bm => {
+      bm.tube.material.color.setHex(bm.toStep <= stage ? 0xe85342 : 0xcbd5e1);
+    });
+
+    const callout = document.getElementById("ctx-3d-callout");
+    if (callout) {
+      callout.textContent = "CURRENT DEPTH: Zone 0" + stage + " (" + data.current_location + ") ? " + data.containment_status;
+    }
+  };
+
+  window.ctxReset3DCamera = function() {
+    if (!camera || !controls) return;
+    camera.position.set(0, 10.5, 14.5);
+    controls.target.set(0, 0.6, 0);
+    controls.update();
+  };
+
+  window.ctxToggle3DOrbit = function() {
+    autoOrbit = !autoOrbit;
+    if (controls) controls.autoRotate = autoOrbit;
+    const btn = document.getElementById("ctx-orbit-toggle");
+    if (btn) btn.textContent = "Auto-Orbit: " + (autoOrbit ? "ON" : "OFF");
+  };
+
+  function animate() {
+    animId = requestAnimationFrame(animate);
+    const t = Date.now() * 0.004;
+
+    if (beaconRing) {
+      const s = 1 + Math.sin(t * 1.4) * 0.16;
+      beaconRing.scale.set(s, s, 1);
+      beaconRing.material.opacity = 0.55 + Math.sin(t * 1.4) * 0.3;
+    }
+
+    const activeStage = (latestTraceData && latestTraceData.current_stage) || 3;
+    packetMeshes.forEach(pm => {
+      if (pm.toStep <= activeStage) {
+        pm.mesh.visible = true;
+        pm.progress = (pm.progress + 0.012) % 1;
+        pm.mesh.position.lerpVectors(pm.start, pm.end, pm.progress);
+      } else {
+        pm.mesh.visible = false;
+      }
+    });
+
+    if (controls) controls.update();
+    if (renderer && scene && camera) {
+      renderer.render(scene, camera);
+      updatePinsPosition();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", setupScene);
 })();
 </script>
 
