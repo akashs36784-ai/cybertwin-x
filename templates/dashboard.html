@@ -997,8 +997,712 @@
     .j-move-card.hot { border-left-color: var(--j-red); }
   </style>
 
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style id="ctx-jarvis-theme">
+    :root {
+      --j-bg: #030812;
+      --j-panel: rgba(6, 18, 36, 0.80);
+      --j-cyan: #00f0ff;
+      --j-blue: #0ea5e9;
+      --j-gold: #fbbf24;
+      --j-red: #ff2a5f;
+      --j-green: #10b981;
+      --j-text: #e2f1ff;
+      --j-muted: #7aa2c4;
+      --j-border: rgba(0, 240, 255, 0.25);
+      --j-glow: 0 0 26px rgba(0, 240, 255, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 12%, #091e3a 0%, #030812 65%, #010409 100%) !important;
+      color: var(--j-text) !important;
+      font-family: "Rajdhani", "Segoe UI", sans-serif !important;
+      overflow-x: hidden;
+    }
+
+    .ctx-hide-legacy-dup {
+      display: none !important;
+    }
+
+    #ctx-legacy-mount {
+      max-width: 1460px;
+      margin: 0 auto 40px;
+      padding: 0 18px;
+    }
+
+    #ctx-legacy-mount .card,
+    #ctx-legacy-mount .panel,
+    #ctx-legacy-mount .glass-card,
+    #ctx-legacy-mount .box,
+    #ctx-legacy-mount [class*="card"],
+    #ctx-legacy-mount [class*="panel"] {
+      background: var(--j-panel) !important;
+      backdrop-filter: blur(14px) !important;
+      border: 1px solid var(--j-border) !important;
+      border-radius: 14px !important;
+      box-shadow: var(--j-glow) !important;
+      color: var(--j-text) !important;
+    }
+
+    #ctx-legacy-mount h1, #ctx-legacy-mount h2, #ctx-legacy-mount h3, #ctx-legacy-mount h4 {
+      font-family: "Orbitron", sans-serif !important;
+      color: var(--j-cyan) !important;
+      letter-spacing: 0.04em;
+    }
+
+    #ctx-legacy-mount input,
+    #ctx-legacy-mount select,
+    #ctx-legacy-mount textarea {
+      background: rgba(3, 12, 26, 0.92) !important;
+      color: #e2f1ff !important;
+      border: 1px solid rgba(0, 240, 255, 0.35) !important;
+      border-radius: 8px !important;
+    }
+
+    #ctx-legacy-mount table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      background: rgba(4, 14, 28, 0.72) !important;
+    }
+    #ctx-legacy-mount th {
+      background: rgba(0, 240, 255, 0.11) !important;
+      color: var(--j-cyan) !important;
+      font-family: "Orbitron", sans-serif !important;
+      font-size: 11px !important;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--j-border) !important;
+    }
+    #ctx-legacy-mount td {
+      color: var(--j-text) !important;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.12) !important;
+    }
+
+    /* J.A.R.V.I.S. Top Command Bar */
+    .j-shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 14px 18px 14px;
+      perspective: 1400px;
+    }
+
+    .j-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(6, 20, 40, 0.9), rgba(10, 28, 54, 0.85));
+      border: 1px solid var(--j-border);
+      border-radius: 16px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.12), inset 0 0 18px rgba(0, 240, 255, 0.05);
+    }
+
+    .j-brand { display: flex; align-items: center; gap: 12px; }
+
+    .j-arc-core {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid var(--j-cyan);
+      box-shadow: 0 0 16px var(--j-cyan), inset 0 0 10px var(--j-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Orbitron", sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      color: #ffffff;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.35), rgba(3, 8, 18, 0.95));
+      animation: jPulseArc 2.4s infinite ease-in-out;
+    }
+
+    @keyframes jPulseArc {
+      0%, 100% { box-shadow: 0 0 12px rgba(0, 240, 255, 0.7), inset 0 0 8px rgba(0, 240, 255, 0.6); }
+      50% { box-shadow: 0 0 24px rgba(0, 240, 255, 1), inset 0 0 14px rgba(0, 240, 255, 0.9); }
+    }
+
+    .j-title {
+      font-family: "Orbitron", sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.08em;
+    }
+
+    .j-sub {
+      font-size: 11.5px;
+      color: var(--j-cyan);
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .j-nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .j-tab-btn {
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      color: var(--j-text);
+      font-family: "Orbitron", sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: all 0.2s ease;
+    }
+
+    .j-tab-btn:hover, .j-tab-btn.active {
+      background: rgba(0, 240, 255, 0.22);
+      border-color: var(--j-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
+    }
+
+    .j-actions-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .j-live-clock {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.09);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--j-cyan);
+      font-family: "Orbitron", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .j-status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-family: "Orbitron", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .j-btn-gold {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--j-gold);
+      font-family: "Orbitron", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .j-btn-red {
+      background: rgba(255, 42, 95, 0.16);
+      border: 1px solid rgba(255, 42, 95, 0.55);
+      color: #ff85a3;
+      font-family: "Orbitron", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    /* 3-Column Spatial HUD Grid */
+    .j-hud-grid {
+      display: grid;
+      grid-template-columns: 295px 1fr 315px;
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1200px) {
+      .j-hud-grid { grid-template-columns: 1fr; }
+    }
+
+    .j-wing-left, .j-wing-right {
+      background: var(--j-panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--j-border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--j-glow);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .j-hud-heading {
+      font-family: "Orbitron", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--j-cyan);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.18);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Central Full Interactive 3D Holographic Viewport */
+    .j-holo-stage {
+      position: relative;
+      min-height: 520px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #0a2344 0%, #030914 75%, #010409 100%);
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.18), inset 0 0 36px rgba(0, 240, 255, 0.08);
+      touch-action: none;
+    }
+
+    @media (max-width: 768px) {
+      .j-holo-stage { min-height: 380px; }
+    }
+
+    .j-holo-stage canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      cursor: grab;
+    }
+    .j-holo-stage canvas:active { cursor: grabbing; }
+
+    .j-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: var(--j-cyan);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .j-c-tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+    .j-c-tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+    .j-c-bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+    .j-c-br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+    .j-stage-top-hud {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .j-cam-bar { pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .j-cam-btn {
+      background: rgba(3, 14, 30, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.38);
+      color: var(--j-cyan);
+      font-family: "Orbitron", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .j-cam-btn:hover { background: var(--j-cyan); color: #030812; }
+
+    .j-stage-bottom-hud {
+      position: absolute;
+      bottom: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .j-sim-bar { pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .j-sim-btn {
+      background: rgba(6, 20, 40, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: var(--j-gold);
+      font-family: "Orbitron", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .j-sim-btn.danger {
+      border-color: rgba(255, 42, 95, 0.72);
+      color: #ff85a3;
+      background: rgba(45, 8, 22, 0.9);
+    }
+
+    .j-sim-btn.reset {
+      border-color: #00f0ff;
+      color: #ffffff;
+      background: rgba(0, 120, 160, 0.45);
+    }
+
+    .j-sim-btn:hover { filter: brightness(1.25); }
+
+    .j-callout-box {
+      pointer-events: auto;
+      background: rgba(4, 15, 32, 0.92);
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #ffffff;
+      max-width: 340px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.18);
+    }
+
+    .j-labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .j-holo-pin {
+      position: absolute;
+      transform: translate(-50%, -135%);
+      background: rgba(3, 14, 30, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      color: var(--j-cyan);
+      font-family: "Orbitron", sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+
+    .j-holo-pin.breached {
+      border-color: var(--j-gold);
+      color: var(--j-gold);
+      background: rgba(35, 22, 4, 0.92);
+    }
+
+    .j-holo-pin.active_here {
+      border-color: var(--j-red);
+      background: rgba(255, 42, 95, 0.94);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(255, 42, 95, 0.85);
+    }
+
+    .j-depth-readout {
+      text-align: center;
+      padding: 12px;
+      border-radius: 14px;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.12), rgba(4, 14, 28, 0.85));
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      margin-bottom: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .j-depth-readout.alert {
+      background: radial-gradient(circle, rgba(255, 42, 95, 0.18), rgba(4, 14, 28, 0.85));
+      border-color: rgba(255, 42, 95, 0.5);
+    }
+
+    .j-depth-num {
+      font-family: "Orbitron", sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 0 16px rgba(0, 240, 255, 0.7);
+    }
+
+    .j-zone-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(3, 12, 26, 0.78);
+      border: 1px solid rgba(0, 240, 255, 0.16);
+      margin-bottom: 7px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .j-zone-row.breached { border-color: rgba(251, 191, 36, 0.45); }
+    .j-zone-row.active_here {
+      border-color: var(--j-red);
+      background: rgba(255, 42, 95, 0.16);
+      box-shadow: 0 0 14px rgba(255, 42, 95, 0.25);
+    }
+
+    .j-move-card {
+      background: rgba(3, 12, 26, 0.82);
+      border-left: 3px solid var(--j-cyan);
+      border-top: 1px solid rgba(0, 240, 255, 0.14);
+      border-right: 1px solid rgba(0, 240, 255, 0.14);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.14);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .j-move-card.hot { border-left-color: var(--j-red); }
+
+    /* Interactive Incident Status & Open Buttons */
+    .ctx-open-incident-btn {
+      background: rgba(0, 240, 255, 0.16) !important;
+      color: #00f0ff !important;
+      border: 1px solid #00f0ff !important;
+      border-radius: 6px !important;
+      padding: 4px 10px !important;
+      font-family: "Orbitron", sans-serif !important;
+      font-size: 10px !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+      margin-right: 6px !important;
+    }
+    .ctx-open-incident-btn:hover {
+      background: #00f0ff !important;
+      color: #030812 !important;
+    }
+  </style>
+
 </head>
 <body>
+
+<!-- CYBERTWIN-X UNIFIED J.A.R.V.I.S. 3D HOLOGRAPHIC COMMAND CENTER -->
+<div id="ctx-jarvis-root" class="j-shell">
+  <div class="j-topbar">
+    <div class="j-brand">
+      <div class="j-arc-core">CX</div>
+      <div>
+        <div class="j-title">CYBERTWIN-X // J.A.R.V.I.S.</div>
+        <div class="j-sub">REAL-TIME 3D AUTONOMOUS DIGITAL TWIN &amp; KILL-CHAIN HUD</div>
+      </div>
+    </div>
+
+    <div class="j-nav-pills">
+      <button type="button" class="j-tab-btn active" onclick="jNavigateTab('overview', this)">3D Hologram + Overview</button>
+      <button type="button" class="j-tab-btn" onclick="jNavigateTab('incidents', this)">Incidents &amp; Quarantine</button>
+      <button type="button" class="j-tab-btn" onclick="jNavigateTab('scanner', this)">OWASP Top 10 Auditor</button>
+      <button type="button" class="j-tab-btn" onclick="jNavigateTab('rbac', this)">RBAC Identity &amp; Edit</button>
+    </div>
+
+    <div class="j-actions-right">
+      <div id="j-live-clock" class="j-live-clock">LIVE // 00:00:00 UTC</div>
+      <div class="j-status-pill">
+        <span style="width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;"></span>
+        <span id="j-containment-chip">REALTIME ACTIVE</span>
+      </div>
+      <button type="button" onclick="jExportCsvReport()" class="j-btn-gold">CSV REPORT</button>
+      <a href="/logout" onclick="if(typeof logout==='function'){logout();return false;}" class="j-btn-red">LOGOUT</a>
+    </div>
+  </div>
+
+  <!-- 3-COLUMN SPATIAL HUD -->
+  <div id="j-hud-main" class="j-hud-grid">
+    <!-- Left Spatial HUD Wing -->
+    <div id="j-wing-left" class="j-wing-left">
+      <div>
+        <div class="j-hud-heading">
+          <span>PENETRATION DEPTH</span>
+          <span id="j-stage-ratio" style="color:var(--j-gold);">ZONE 1 / 5</span>
+        </div>
+
+        <div id="j-depth-card" class="j-depth-readout">
+          <div style="font-size:10px;font-family:'Orbitron',sans-serif;color:var(--j-muted);letter-spacing:0.08em;">REAL-TIME BREACH DEPTH</div>
+          <div id="j-depth-pct" class="j-depth-num">20%</div>
+          <div id="j-depth-loc" style="font-size:12px;font-weight:700;color:var(--j-cyan);">PERIMETER EDGE WAF</div>
+        </div>
+
+        <div id="j-headline-box" style="font-size:12.5px;line-height:1.45;color:var(--j-text);background:rgba(0,240,255,0.06);border:1px solid rgba(0,240,255,0.2);border-radius:10px;padding:10px;margin-bottom:12px;">
+          Attacker abhi tak Zone 1 (Edge Gateway &amp; WAF) tak pahucha hai &mdash; 4 inner layers completely safe hain.
+        </div>
+
+        <div class="j-hud-heading"><span>5-LAYER ORBITAL ZONES</span></div>
+        <div id="j-zones-list"></div>
+      </div>
+
+      <div style="border-top:1px solid rgba(0,240,255,0.16);padding-top:10px;font-size:11.5px;color:var(--j-muted);display:flex;justify-content:space-between;">
+        <span>Crown Jewel Vault:</span>
+        <strong id="j-vault-status" style="color:#10b981;">SHIELDED &amp; SAFE</strong>
+      </div>
+    </div>
+
+    <!-- Center Interactive 3D J.A.R.V.I.S. Holographic Model -->
+    <div id="j-holo-stage" class="j-holo-stage">
+      <div class="j-corner j-c-tl"></div>
+      <div class="j-corner j-c-tr"></div>
+      <div class="j-corner j-c-bl"></div>
+      <div class="j-corner j-c-br"></div>
+
+      <div class="j-stage-top-hud">
+        <div class="j-cam-bar">
+          <button type="button" class="j-cam-btn" onclick="jSetCamera('iso')">Isometric HUD</button>
+          <button type="button" class="j-cam-btn" onclick="jSetCamera('top')">Top Radar Scan</button>
+          <button type="button" class="j-cam-btn" onclick="jSetCamera('attacker')">Focus Attacker</button>
+          <button type="button" id="j-orbit-btn" class="j-cam-btn" onclick="jToggleOrbit()">Orbit: ON</button>
+        </div>
+        <div style="background:rgba(3,14,30,0.86);border:1px solid rgba(0,240,255,0.35);border-radius:999px;padding:4px 12px;font-family:'Orbitron',sans-serif;font-size:10px;color:var(--j-cyan);">
+          360&deg; DRAG &bull; SCROLL ZOOM &bull; CLICK NODE
+        </div>
+      </div>
+
+      <div id="j-labels-layer" class="j-labels-layer"></div>
+
+      <div class="j-stage-bottom-hud">
+        <div class="j-sim-bar">
+          <button type="button" class="j-sim-btn" onclick="jSimMove('API Token Replay Probe', 2, 'T1550')">+ Z2 API Probe</button>
+          <button type="button" class="j-sim-btn danger" onclick="jSimMove('Lateral SSH Hop to Decoy :2222', 3, 'T1021')">+ Z3 Honeypot Trap</button>
+          <button type="button" class="j-sim-btn danger" onclick="jSimMove('Privilege Escalation on Auth Core', 4, 'T1068')">+ Z4 Auth Escalate</button>
+          <button type="button" id="j-reset-trace-btn" class="j-sim-btn reset" onclick="jResetTrace()">&#8634; Reset Trace</button>
+        </div>
+
+        <div id="j-callout-box" class="j-callout-box">
+          <strong style="color:var(--j-cyan);font-family:'Orbitron',sans-serif;font-size:10px;">TACTICAL LOCK //</strong>
+          <span id="j-callout-text">Perimeter active. Click any 3D ring/tower or simulate an attack step.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Spatial HUD Wing: Real-Time Move Forensics -->
+    <div id="j-wing-right" class="j-wing-right">
+      <div>
+        <div class="j-hud-heading">
+          <span>LIVE ATTACKER MOVES</span>
+          <span id="j-move-count" style="color:var(--j-cyan);">1 MOVE</span>
+        </div>
+        <div id="j-moves-feed" style="max-height:390px;overflow-y:auto;padding-right:4px;"></div>
+      </div>
+
+      <div style="border-top:1px solid rgba(0,240,255,0.16);padding-top:10px;font-size:11.5px;color:var(--j-muted);display:flex;justify-content:space-between;">
+        <span>Tracked Source IP:</span>
+        <strong id="j-active-ip" style="color:var(--j-gold);">185.220.101.42</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INCIDENT FORENSICS & OPEN/QUARANTINE MODAL -->
+<div id="ctx-incident-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,14,0.82);backdrop-filter:blur(8px);z-index:99999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#071426;color:#e2f1ff;border:1px solid #00f0ff;border-radius:18px;max-width:520px;width:100%;padding:24px;box-shadow:0 0 42px rgba(0,240,255,0.3);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div>
+        <div id="ctx-inc-title" style="font-family:'Orbitron',sans-serif;font-size:15px;font-weight:800;color:#00f0ff;">INCIDENT FORENSICS // #122</div>
+        <div id="ctx-inc-sub" style="font-size:12px;color:#7aa2c4;">ML-Verified Security Telemetry &amp; Automated Containment</div>
+      </div>
+      <button type="button" onclick="ctxCloseIncidentModal()" style="background:rgba(0,240,255,0.12);border:1px solid rgba(0,240,255,0.35);border-radius:8px;width:30px;height:30px;color:#00f0ff;font-weight:700;cursor:pointer;">&#10005;</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+      <div style="background:#030c1a;border:1px solid rgba(0,240,255,0.2);border-radius:10px;padding:10px;">
+        <div style="font-size:10px;color:#7aa2c4;font-family:'Orbitron',sans-serif;">SEVERITY</div>
+        <div id="ctx-inc-sev" style="font-size:14px;font-weight:800;color:#ff2a5f;margin-top:3px;">CRITICAL</div>
+      </div>
+      <div style="background:#030c1a;border:1px solid rgba(0,240,255,0.2);border-radius:10px;padding:10px;">
+        <div style="font-size:10px;color:#7aa2c4;font-family:'Orbitron',sans-serif;">ML CONFIDENCE</div>
+        <div id="ctx-inc-conf" style="font-size:14px;font-weight:800;color:#00f0ff;margin-top:3px;">99.9%</div>
+      </div>
+      <div style="background:#030c1a;border:1px solid rgba(0,240,255,0.2);border-radius:10px;padding:10px;">
+        <div style="font-size:10px;color:#7aa2c4;font-family:'Orbitron',sans-serif;">STATUS</div>
+        <div id="ctx-inc-status" style="font-size:14px;font-weight:800;color:#fbbf24;margin-top:3px;">OPEN</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-size:10.5px;font-family:'Orbitron',sans-serif;color:#7aa2c4;margin-bottom:5px;">CAPTURED PAYLOAD &amp; TELEMETRY</div>
+      <div id="ctx-inc-desc" style="background:#030c1a;border:1px solid rgba(0,240,255,0.25);border-radius:10px;padding:12px;font-family:monospace;font-size:12px;line-height:1.5;color:#e2f1ff;word-break:break-word;"></div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+      <button type="button" onclick="ctxCloseIncidentModal()" class="j-cam-btn" style="padding:9px 14px;">Close</button>
+      <button type="button" id="ctx-inc-reopen-btn" onclick="ctxToggleIncidentState('OPEN')" class="j-sim-btn" style="padding:9px 14px;">Set Status: OPEN</button>
+      <button type="button" id="ctx-inc-quarantine-btn" onclick="ctxToggleIncidentState('QUARANTINED')" class="j-sim-btn danger" style="padding:9px 16px;">Quarantine Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- RBAC EDIT USER DETAILS MODAL -->
+<div id="ctx-edit-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,14,0.82);backdrop-filter:blur(8px);z-index:99999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#071426;color:#e2f1ff;border:1px solid #00f0ff;border-radius:18px;max-width:440px;width:100%;padding:24px;box-shadow:0 0 40px rgba(0,240,255,0.28);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:15px;font-weight:800;color:#00f0ff;">EDIT RBAC IDENTITY</div>
+        <div style="font-size:12px;color:#7aa2c4;">Modify user name, email, password, PIN, or access role</div>
+      </div>
+      <button type="button" onclick="ctxCloseEditModal()" style="background:rgba(0,240,255,0.12);border:1px solid rgba(0,240,255,0.35);border-radius:8px;width:30px;height:30px;color:#00f0ff;font-weight:700;cursor:pointer;">&#10005;</button>
+    </div>
+
+    <form id="ctx-edit-user-form" onsubmit="ctxSubmitEditUser(event)" style="display:flex;flex-direction:column;gap:12px;">
+      <input type="hidden" id="ctx-edit-orig-email" />
+      <div>
+        <label style="display:block;font-size:11px;font-family:'Orbitron',sans-serif;color:#7aa2c4;margin-bottom:4px;">FULL NAME</label>
+        <input type="text" id="ctx-edit-name" required style="width:100%;padding:10px 12px;background:#030c1a;color:#fff;border:1px solid rgba(0,240,255,0.35);border-radius:8px;" />
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;font-family:'Orbitron',sans-serif;color:#7aa2c4;margin-bottom:4px;">EMAIL ADDRESS</label>
+        <input type="email" id="ctx-edit-email" required style="width:100%;padding:10px 12px;background:#030c1a;color:#fff;border:1px solid rgba(0,240,255,0.35);border-radius:8px;" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label style="display:block;font-size:11px;font-family:'Orbitron',sans-serif;color:#7aa2c4;margin-bottom:4px;">NEW PASSWORD</label>
+          <input type="password" id="ctx-edit-pass" placeholder="Optional" style="width:100%;padding:10px 12px;background:#030c1a;color:#fff;border:1px solid rgba(0,240,255,0.35);border-radius:8px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-family:'Orbitron',sans-serif;color:#7aa2c4;margin-bottom:4px;">4-DIGIT PIN</label>
+          <input type="text" id="ctx-edit-pin" maxlength="4" pattern="[0-9]{4}" placeholder="e.g. 4829" style="width:100%;padding:10px 12px;background:#030c1a;color:#fff;border:1px solid rgba(0,240,255,0.35);border-radius:8px;" />
+        </div>
+      </div>
+      <div id="ctx-edit-role-wrap">
+        <label style="display:block;font-size:11px;font-family:'Orbitron',sans-serif;color:#7aa2c4;margin-bottom:4px;">ACCESS ROLE</label>
+        <select id="ctx-edit-role" style="width:100%;padding:10px 12px;background:#030c1a;color:#fff;border:1px solid rgba(0,240,255,0.35);border-radius:8px;">
+          <option value="admin">Admin</option>
+          <option value="analyst">SOC Analyst</option>
+          <option value="viewer">Viewer</option>
+        </select>
+      </div>
+      <div id="ctx-edit-feedback" style="font-size:12px;font-weight:700;display:none;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+        <button type="button" onclick="ctxCloseEditModal()" class="j-cam-btn" style="padding:9px 14px;">Cancel</button>
+        <button type="submit" id="ctx-edit-save-btn" class="j-tab-btn active" style="padding:9px 16px;">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="ctx-legacy-mount">
+
 
 <!-- CYBERTWIN-X UNIFIED J.A.R.V.I.S. 3D HOLOGRAPHIC COMMAND CENTER -->
 <div id="ctx-jarvis-root" class="j-shell">
@@ -2933,6 +3637,703 @@ async function runOwaspAudit() {
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootJarvis);
   else bootJarvis();
+})();
+</script>
+
+
+</div>
+
+<script>
+(function initJarvisRealtimeSystem() {
+  let scene, camera, renderer, controls;
+  let zoneNodes = [], laserBeams = [], threatPulses = [], gyroRings = [], particleField = null;
+  let targetLockGroup = null, autoOrbit = true, latestData = null;
+  let camGoalPos = null, camGoalTarget = null;
+  let activeEditRow = null, activeIncidentRow = null;
+
+  // Orbital J.A.R.V.I.S. 3D Architecture (well-spaced 3D fortress so labels never collide)
+  const ZONES_3D = [
+    { x: -6.2, y: 0.0, z:  4.2, label: "Z1 // EDGE WAF" },
+    { x: -3.4, y: 0.4, z: -3.8, label: "Z2 // API GATEWAY" },
+    { x:  3.6, y: 0.7, z:  3.9, label: "Z3 // DMZ HONEYPOT" },
+    { x:  6.2, y: 0.4, z: -3.6, label: "Z4 // AUTH VAULT" },
+    { x:  0.0, y: 1.2, z:  0.0, label: "Z5 // CROWN JEWEL CORE" }
+  ];
+
+  function createHoloTower(w, h, d, colorHex) {
+    const grp = new THREE.Group();
+    const core = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.18 })
+    );
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)),
+      new THREE.LineBasicMaterial({ color: colorHex })
+    );
+    grp.add(core);
+    grp.add(edges);
+    return { grp, core, edges };
+  }
+
+  function setupJarvis3D() {
+    const stage = document.getElementById("j-holo-stage");
+    if (!stage || typeof THREE === "undefined" || stage.dataset.booted) return;
+    stage.dataset.booted = "1";
+
+    scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030812, 0.018);
+
+    const w = stage.clientWidth || 780;
+    const h = stage.clientHeight || 520;
+    camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 140);
+    camera.position.set(0, 11.5, 16.5);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    stage.insertBefore(renderer.domElement, stage.firstChild);
+
+    if (THREE.OrbitControls) {
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxPolarAngle = Math.PI / 2.08;
+      controls.minDistance = 7;
+      controls.maxDistance = 28;
+      controls.autoRotate = autoOrbit;
+      controls.autoRotateSpeed = 0.8;
+    }
+
+    // Holographic Floor Grid
+    const grid = new THREE.GridHelper(24, 24, 0x00f0ff, 0x08223e);
+    grid.material.transparent = true;
+    grid.material.opacity = 0.28;
+    scene.add(grid);
+
+    // Iron Man J.A.R.V.I.S. Tilted 3D Gyroscope Rings around the Central Core
+    const gyroSpecs = [
+      { r: 2.3, rx: 0.35, rz: 0.2, col: 0x00f0ff, spd: 0.012 },
+      { r: 3.1, rx: -0.45, rz: 0.3, col: 0x0ea5e9, spd: -0.009 },
+      { r: 7.8, rx: 0.0, rz: 0.0, col: 0x00f0ff, spd: 0.003 },
+      { r: 9.6, rx: 0.0, rz: 0.0, col: 0x0ea5e9, spd: -0.002 }
+    ];
+    gyroSpecs.forEach((gs) => {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(gs.r - 0.045, gs.r + 0.045, 72),
+        new THREE.MeshBasicMaterial({ color: gs.col, side: THREE.DoubleSide, transparent: true, opacity: 0.42 })
+      );
+      ring.rotation.x = -Math.PI / 2 + gs.rx;
+      ring.rotation.z = gs.rz;
+      ring.position.y = gs.r < 4 ? 1.8 : 0.04;
+      scene.add(ring);
+      gyroRings.push({ mesh: ring, spd: gs.spd });
+    });
+
+    // Floating Telemetry Particle Cloud
+    const pCount = 240;
+    const pPos = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 24;
+      pPos[i * 3 + 1] = Math.random() * 8;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 20;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+    particleField = new THREE.Points(
+      pGeo,
+      new THREE.PointsMaterial({ color: 0x00f0ff, size: 0.09, transparent: true, opacity: 0.65 })
+    );
+    scene.add(particleField);
+
+    // Build 5 Distinct 3D Holographic Infrastructure Nodes
+    ZONES_3D.forEach((cfg, idx) => {
+      const container = new THREE.Group();
+      container.position.set(cfg.x, 0, cfg.z);
+      container.userData = { zoneStep: idx + 1 };
+
+      const baseRing = new THREE.Mesh(
+        new THREE.RingGeometry(1.0, 1.25, 32),
+        new THREE.MeshBasicMaterial({ color: 0x00f0ff, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+      );
+      baseRing.rotation.x = -Math.PI / 2;
+      baseRing.position.y = 0.05;
+      container.add(baseRing);
+
+      let holoObj;
+      if (idx === 4) {
+        // Central Zone 5: Crown Jewel Arc-Reactor Core
+        const grp = new THREE.Group();
+        const cores = [], edgeList = [];
+        for (let d = 0; d < 3; d++) {
+          const dGeo = new THREE.CylinderGeometry(1.15 - d * 0.12, 1.15 - d * 0.12, 0.55, 24);
+          const c = new THREE.Mesh(dGeo, new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.25 }));
+          const e = new THREE.LineSegments(new THREE.EdgesGeometry(dGeo), new THREE.LineBasicMaterial({ color: 0x10b981 }));
+          c.position.y = 0.7 + d * 0.75;
+          e.position.y = 0.7 + d * 0.75;
+          grp.add(c); grp.add(e);
+          cores.push(c); edgeList.push(e);
+        }
+        holoObj = { grp, cores, edgeList };
+      } else if (idx === 2) {
+        // Zone 3: Octagonal Deception Honeypot Trap
+        const cylGeo = new THREE.CylinderGeometry(1.05, 1.2, 2.4, 8);
+        const core = new THREE.Mesh(cylGeo, new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.22 }));
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(cylGeo), new THREE.LineBasicMaterial({ color: 0x00f0ff }));
+        const grp = new THREE.Group();
+        grp.add(core); grp.add(edges);
+        grp.position.y = 1.35;
+        holoObj = { grp, core, edges };
+      } else {
+        holoObj = createHoloTower(1.35, 2.2 + idx * 0.15, 1.35, 0x00f0ff);
+        holoObj.grp.position.y = 1.25;
+      }
+
+      container.add(holoObj.grp);
+      scene.add(container);
+      zoneNodes.push({ container, baseRing, holoObj, step: idx + 1, cfg });
+    });
+
+    // Laser Conduits & Moving Threat Pulses (Z1 -> Z2 -> Z3 -> Z4 -> Z5)
+    for (let i = 0; i < ZONES_3D.length - 1; i++) {
+      const a = ZONES_3D[i], b = ZONES_3D[i + 1];
+      const start = new THREE.Vector3(a.x, 1.2, a.z);
+      const end = new THREE.Vector3(b.x, 1.2, b.z);
+      const line = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([start, end]),
+        new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.55 })
+      );
+      scene.add(line);
+      laserBeams.push({ line, toStep: i + 2 });
+
+      const pulse = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0xff2a5f })
+      );
+      scene.add(pulse);
+      threatPulses.push({ mesh: pulse, start, end, t: (i * 0.25) % 1, toStep: i + 2 });
+    }
+
+    // 3D Target-Lock Scanner Reticle
+    targetLockGroup = new THREE.Group();
+    const lockOuter = new THREE.Mesh(
+      new THREE.RingGeometry(1.4, 1.62, 32),
+      new THREE.MeshBasicMaterial({ color: 0xff2a5f, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+    );
+    lockOuter.rotation.x = -Math.PI / 2;
+    const scanRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.18, 1.28, 32),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+    );
+    scanRing.rotation.x = -Math.PI / 2;
+    scanRing.position.y = 1.2;
+    targetLockGroup.add(lockOuter);
+    targetLockGroup.add(scanRing);
+    targetLockGroup.userData = { scanRing };
+    scene.add(targetLockGroup);
+
+    // Click Raycaster on 3D Nodes
+    const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+    renderer.domElement.addEventListener("click", (ev) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      for (const h of raycaster.intersectObjects(scene.children, true)) {
+        let obj = h.object;
+        while (obj && !obj.userData.zoneStep) obj = obj.parent;
+        if (obj && obj.userData.zoneStep && latestData) {
+          const z = (latestData.zones || []).find(item => item.step === obj.userData.zoneStep);
+          if (z) {
+            document.getElementById("j-callout-text").textContent =
+              "ZONE 0" + z.step + " [" + z.name + "]: " + z.badge + " (" + z.mitre + ")";
+          }
+          break;
+        }
+      }
+    });
+
+    // Subtle J.A.R.V.I.S. Spatial Wing Tilt on Mouse Move
+    const shell = document.getElementById("ctx-jarvis-root");
+    if (shell) {
+      shell.addEventListener("mousemove", (ev) => {
+        if (window.innerWidth < 1200) return;
+        const nx = (ev.clientX / window.innerWidth - 0.5) * 2;
+        const ny = (ev.clientY / window.innerHeight - 0.5) * 2;
+        const lw = document.getElementById("j-wing-left");
+        const rw = document.getElementById("j-wing-right");
+        if (lw) lw.style.transform = `rotateY(${5 + nx * 2.5}deg) rotateX(${-ny * 1.8}deg)`;
+        if (rw) rw.style.transform = `rotateY(${-5 + nx * 2.5}deg) rotateX(${-ny * 1.8}deg)`;
+      });
+    }
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => {
+        const nw = stage.clientWidth, nh = stage.clientHeight;
+        if (nw > 0 && nh > 0) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      }).observe(stage);
+    }
+
+    const labelsLayer = document.getElementById("j-labels-layer");
+    if (labelsLayer) {
+      labelsLayer.innerHTML = ZONES_3D.map((z, idx) => `<div id="j-pin-${idx + 1}" class="j-holo-pin">${z.label}</div>`).join("");
+    }
+    animate();
+  }
+
+  function colorizeNode(holoObj, hex) {
+    if (holoObj.core && holoObj.edges) {
+      holoObj.core.material.color.setHex(hex);
+      holoObj.edges.material.color.setHex(hex);
+    } else if (holoObj.cores && holoObj.edgeList) {
+      holoObj.cores.forEach(c => c.material.color.setHex(hex));
+      holoObj.edgeList.forEach(e => e.material.color.setHex(hex));
+    }
+  }
+
+  function renderJarvisTrace(data) {
+    latestData = data;
+    const stage = data.current_stage || 1;
+
+    document.getElementById("j-depth-pct").textContent = (data.penetration_percent || 20) + "%";
+    document.getElementById("j-stage-ratio").textContent = "ZONE " + stage + " / " + (data.total_stages || 5);
+    document.getElementById("j-depth-loc").textContent = "REACHED: " + (data.current_location || "").toUpperCase();
+    document.getElementById("j-headline-box").textContent = data.headline || "";
+    document.getElementById("j-containment-chip").textContent = data.containment_status || "REALTIME ACTIVE";
+
+    const depthCard = document.getElementById("j-depth-card");
+    if (depthCard) {
+      if (stage >= 3) depthCard.classList.add("alert");
+      else depthCard.classList.remove("alert");
+    }
+
+    const vaultEl = document.getElementById("j-vault-status");
+    vaultEl.textContent = data.crown_jewel_safe ? "SHIELDED & SAFE" : "CRITICAL BREACH";
+    vaultEl.style.color = data.crown_jewel_safe ? "#10b981" : "#ff2a5f";
+
+    zoneNodes.forEach(zn => {
+      const pin = document.getElementById("j-pin-" + zn.step);
+      if (zn.step < stage) {
+        colorizeNode(zn.holoObj, 0xfbbf24);
+        zn.baseRing.material.color.setHex(0xfbbf24);
+        if (pin) { pin.className = "j-holo-pin breached"; pin.textContent = "Z" + zn.step + " // BYPASSED"; }
+      } else if (zn.step === stage) {
+        colorizeNode(zn.holoObj, 0xff2a5f);
+        zn.baseRing.material.color.setHex(0xff2a5f);
+        if (targetLockGroup) targetLockGroup.position.set(zn.cfg.x, 0.08, zn.cfg.z);
+        if (pin) { pin.className = "j-holo-pin active_here"; pin.textContent = "Z" + zn.step + " // ATTACKER HERE"; }
+      } else {
+        const safeCol = zn.step === 5 ? 0x10b981 : 0x00f0ff;
+        colorizeNode(zn.holoObj, safeCol);
+        zn.baseRing.material.color.setHex(safeCol);
+        if (pin) { pin.className = "j-holo-pin"; pin.textContent = "Z" + zn.step + " // SHIELDED"; }
+      }
+    });
+
+    laserBeams.forEach(lb => {
+      lb.line.material.color.setHex(lb.toStep <= stage ? 0xff2a5f : 0x00f0ff);
+    });
+
+    const zList = document.getElementById("j-zones-list");
+    if (zList) {
+      zList.innerHTML = (data.zones || []).map(z => `
+        <div class="j-zone-row ${z.status}" onclick="jFocusZone(${z.step})">
+          <div>
+            <div style="font-weight:700;color:#fff;">0${z.step}. ${z.name}</div>
+            <div style="font-size:11px;color:#7aa2c4;">${z.mitre}</div>
+          </div>
+          <span style="font-family:'Orbitron',sans-serif;font-size:9.5px;font-weight:700;color:${z.status === 'active_here' ? '#ff2a5f' : (z.status === 'breached' ? '#fbbf24' : '#00f0ff')};">
+            ${z.status === 'active_here' ? 'ACTIVE' : (z.status === 'breached' ? 'PASSED' : 'SAFE')}
+          </span>
+        </div>
+      `).join("");
+    }
+
+    const moves = data.moves || [];
+    document.getElementById("j-move-count").textContent = moves.length + (moves.length === 1 ? " MOVE" : " MOVES");
+    if (moves.length > 0) {
+      const last = moves[moves.length - 1];
+      document.getElementById("j-active-ip").textContent = last.source_ip || "185.220.101.42";
+      document.getElementById("j-callout-text").textContent =
+        "Move #" + last.move_no + " -> Zone 0" + last.zone_step + ": " + last.action;
+    }
+
+    const feed = document.getElementById("j-moves-feed");
+    if (feed) {
+      feed.innerHTML = moves.slice().reverse().map(m => `
+        <div class="j-move-card ${m.zone_step >= 3 ? 'hot' : ''}">
+          <div style="display:flex;justify-content:space-between;font-family:'Orbitron',sans-serif;font-size:10px;color:#00f0ff;margin-bottom:3px;">
+            <span>MOVE #${m.move_no} &rarr; ZONE 0${m.zone_step}</span>
+            <span>${m.mitre_id}</span>
+          </div>
+          <div style="font-weight:700;color:#ffffff;margin-bottom:2px;">${m.action}</div>
+          <div style="font-size:11.5px;color:#7aa2c4;">${m.summary}</div>
+        </div>
+      `).join("");
+    }
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const now = Date.now() * 0.003;
+
+    gyroRings.forEach(gr => { gr.mesh.rotation.z += gr.spd; });
+    if (particleField) particleField.rotation.y += 0.0008;
+
+    zoneNodes.forEach((zn, i) => {
+      zn.holoObj.grp.rotation.y += 0.006 * (i % 2 === 0 ? 1 : -1);
+    });
+
+    if (targetLockGroup) {
+      const s = 1 + Math.sin(now * 1.6) * 0.14;
+      targetLockGroup.scale.set(s, 1, s);
+      if (targetLockGroup.userData.scanRing) {
+        targetLockGroup.userData.scanRing.position.y = 1.2 + Math.sin(now * 1.8) * 1.0;
+      }
+    }
+
+    const activeStage = (latestData && latestData.current_stage) || 1;
+    threatPulses.forEach(tp => {
+      if (tp.toStep <= activeStage) {
+        tp.mesh.visible = true;
+        tp.t = (tp.t + 0.016) % 1;
+        tp.mesh.position.lerpVectors(tp.start, tp.end, tp.t);
+      } else {
+        tp.mesh.visible = false;
+      }
+    });
+
+    if (camGoalPos && camera && controls) {
+      camera.position.lerp(camGoalPos, 0.09);
+      if (camGoalTarget) controls.target.lerp(camGoalTarget, 0.09);
+      if (camera.position.distanceTo(camGoalPos) < 0.08) {
+        camGoalPos = null;
+        camGoalTarget = null;
+      }
+    }
+
+    if (controls) controls.update();
+    if (renderer && scene && camera) {
+      renderer.render(scene, camera);
+      const stage = document.getElementById("j-holo-stage");
+      if (stage) {
+        const w = stage.clientWidth, h = stage.clientHeight;
+        ZONES_3D.forEach((cfg, idx) => {
+          const pin = document.getElementById("j-pin-" + (idx + 1));
+          if (!pin) return;
+          const v = new THREE.Vector3(cfg.x, 3.1, cfg.z);
+          v.project(camera);
+          pin.style.left = ((v.x * 0.5 + 0.5) * w) + "px";
+          pin.style.top = ((-(v.y * 0.5) + 0.5) * h) + "px";
+          pin.style.display = v.z > 1 ? "none" : "block";
+        });
+      }
+    }
+  }
+
+  window.jSetCamera = function(mode) {
+    if (!camera || !controls) return;
+    if (mode === "iso") {
+      camGoalPos = new THREE.Vector3(0, 11.5, 16.5);
+      camGoalTarget = new THREE.Vector3(0, 0.8, 0);
+    } else if (mode === "top") {
+      camGoalPos = new THREE.Vector3(0, 21.0, 0.6);
+      camGoalTarget = new THREE.Vector3(0, 0, 0);
+    } else if (mode === "attacker") {
+      const st = (latestData && latestData.current_stage) || 1;
+      const c = ZONES_3D[Math.max(0, Math.min(4, st - 1))];
+      camGoalPos = new THREE.Vector3(c.x, 5.6, c.z + 6.8);
+      camGoalTarget = new THREE.Vector3(c.x, 1.2, c.z);
+    }
+  };
+
+  window.jFocusZone = function(step) {
+    const c = ZONES_3D[Math.max(0, Math.min(4, step - 1))];
+    camGoalPos = new THREE.Vector3(c.x, 5.6, c.z + 6.8);
+    camGoalTarget = new THREE.Vector3(c.x, 1.2, c.z);
+  };
+
+  window.jToggleOrbit = function() {
+    autoOrbit = !autoOrbit;
+    if (controls) controls.autoRotate = autoOrbit;
+    const btn = document.getElementById("j-orbit-btn");
+    if (btn) btn.textContent = "Orbit: " + (autoOrbit ? "ON" : "OFF");
+  };
+
+  window.jSimMove = async function(action, zoneStep, mitreId) {
+    try {
+      const res = await fetch("/api/attack-path/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, zone_step: zoneStep, mitre_id: mitreId })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        renderJarvisTrace(data);
+        window.jSetCamera("attacker");
+      }
+    } catch (e) {}
+  };
+
+  // Working Front Reset Button (Resets backend trace to Zone 1 20% + resets 3D camera)
+  window.jResetTrace = async function() {
+    const btn = document.getElementById("j-reset-trace-btn");
+    if (btn) btn.textContent = "Resetting...";
+    try {
+      const res = await fetch("/api/attack-path/reset", { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        renderJarvisTrace(data);
+      }
+    } catch (e) {}
+    window.jSetCamera("iso");
+    if (btn) {
+      btn.innerHTML = "&#10003; Trace Reset";
+      setTimeout(() => { btn.innerHTML = "&#8634; Reset Trace"; }, 1100);
+    }
+  };
+
+  // Working Top Tab Navigation (Triggers exact legacy sidebar buttons & eliminates blank space)
+  window.jNavigateTab = function(tabName, btnEl) {
+    document.querySelectorAll(".j-tab-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+
+    const legacy = document.getElementById("ctx-legacy-mount");
+    if (!legacy) return;
+
+    if (tabName === "overview") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      legacy.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Find the 4 left-rail buttons inside legacy mount (0: Overview, 1: Incidents/Alerts, 2: Scanner </>, 3: RBAC Shield)
+    const railBtns = Array.from(legacy.querySelectorAll("aside button, nav button, .sidebar button, [class*='nav'] button, [class*='rail'] button"))
+      .filter(b => b.offsetWidth > 0 && b.offsetWidth < 90);
+
+    const idxMap = { overview: 0, incidents: 1, scanner: 2, rbac: 3 };
+    const targetIdx = idxMap[tabName];
+    if (railBtns[targetIdx]) {
+      railBtns[targetIdx].click();
+    }
+  };
+
+  // Working CSV Export Button
+  window.jExportCsvReport = function() {
+    if (typeof exportCsv === "function") {
+      exportCsv();
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = "/api/export/csv";
+    a.download = "cybertwin_x_telemetry_report.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  // Clean duplicate top header & empty overview gap in legacy mount
+  function cleanLegacyLayout() {
+    const legacy = document.getElementById("ctx-legacy-mount");
+    if (!legacy) return;
+    legacy.querySelectorAll("header, div, section").forEach(el => {
+      const txt = (el.innerText || "").trim();
+      if (el.tagName === "HEADER" || (txt.startsWith("CYBERTWIN-X") && txt.includes("CSV Report") && el.offsetHeight < 130)) {
+        el.classList.add("ctx-hide-legacy-dup");
+      }
+      if (txt.startsWith("Autonomous Digital Twin & Attack Path Predictor") && el.offsetHeight < 580) {
+        el.classList.add("ctx-hide-legacy-dup");
+      }
+    });
+  }
+
+  // Incident Forensics Modal (Fixes "OPEN" button/badge in ML-Verified Security Incidents!)
+  window.ctxOpenIncidentModal = function(rowEl) {
+    activeIncidentRow = rowEl;
+    const tds = rowEl.querySelectorAll("td");
+    if (tds.length < 5) return;
+    const incId = tds[0].innerText.trim();
+    const sev = tds[1].innerText.trim();
+    const conf = tds[2].innerText.trim();
+    const desc = tds[3].innerText.trim();
+    const status = tds[4].innerText.trim();
+
+    document.getElementById("ctx-inc-title").textContent = "INCIDENT FORENSICS // " + incId;
+    document.getElementById("ctx-inc-sev").textContent = sev;
+    document.getElementById("ctx-inc-conf").textContent = conf;
+    document.getElementById("ctx-inc-status").textContent = status;
+    document.getElementById("ctx-inc-status").style.color = status.includes("QUARANTINE") ? "#10b981" : "#fbbf24";
+    document.getElementById("ctx-inc-desc").textContent = desc;
+    document.getElementById("ctx-incident-modal").style.display = "flex";
+  };
+
+  window.ctxCloseIncidentModal = function() {
+    document.getElementById("ctx-incident-modal").style.display = "none";
+  };
+
+  window.ctxToggleIncidentState = function(newState) {
+    if (!activeIncidentRow) return;
+    const tds = activeIncidentRow.querySelectorAll("td");
+    const statusCell = tds[4];
+    const actionCell = tds[5];
+
+    if (newState === "QUARANTINED") {
+      // Trigger the existing backend quarantine button inside actionCell if available
+      const qBtn = Array.from(actionCell.querySelectorAll("button")).find(b => b.innerText.toLowerCase().includes("quarantine"));
+      if (qBtn && !qBtn.disabled) qBtn.click();
+      statusCell.innerHTML = '<span style="color:#10b981;font-weight:700;">QUARANTINED</span>';
+    } else {
+      statusCell.innerHTML = '<span class="ctx-status-open-badge" style="color:#fbbf24;font-weight:700;cursor:pointer;text-decoration:underline;">OPEN</span>';
+      const qBtn = Array.from(actionCell.querySelectorAll("button")).find(b => b.innerText.toLowerCase().includes("quarantine"));
+      if (qBtn) {
+        qBtn.disabled = false;
+        qBtn.textContent = "Quarantine";
+      }
+    }
+    document.getElementById("ctx-inc-status").textContent = newState;
+    document.getElementById("ctx-inc-status").style.color = newState === "QUARANTINED" ? "#10b981" : "#fbbf24";
+    setTimeout(ctxCloseIncidentModal, 450);
+  };
+
+  function enhanceIncidentsTable() {
+    document.querySelectorAll("table").forEach(tbl => {
+      if (!tbl.innerText.includes("CONFIDENCE") || !tbl.innerText.includes("DESCRIPTION")) return;
+      tbl.querySelectorAll("tbody tr").forEach(tr => {
+        if (tr.dataset.ctxIncEnhanced) return;
+        const tds = tr.querySelectorAll("td");
+        if (tds.length < 6) return;
+        tr.dataset.ctxIncEnhanced = "1";
+
+        // Make STATUS ("OPEN") clickable
+        const statusCell = tds[4];
+        statusCell.style.cursor = "pointer";
+        statusCell.title = "Click to open Incident Forensics";
+        statusCell.addEventListener("click", () => ctxOpenIncidentModal(tr));
+
+        // Add dedicated "Open" button right next to "Quarantine"
+        const actionCell = tds[5];
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "ctx-open-incident-btn";
+        openBtn.textContent = "Open";
+        openBtn.onclick = (e) => {
+          e.stopPropagation();
+          ctxOpenIncidentModal(tr);
+        };
+        actionCell.insertBefore(openBtn, actionCell.firstChild);
+      });
+    });
+  }
+
+  // RBAC Edit Modal & Table Button Injector
+  window.ctxOpenEditModal = function(rowEl, name, email, role) {
+    activeEditRow = rowEl;
+    document.getElementById("ctx-edit-orig-email").value = email;
+    document.getElementById("ctx-edit-name").value = name.replace("(Super Admin)", "").trim();
+    document.getElementById("ctx-edit-email").value = email;
+    document.getElementById("ctx-edit-pass").value = "";
+    document.getElementById("ctx-edit-pin").value = "";
+    const roleWrap = document.getElementById("ctx-edit-role-wrap");
+    if (role.toLowerCase().includes("super_admin")) roleWrap.style.display = "none";
+    else { roleWrap.style.display = "block"; document.getElementById("ctx-edit-role").value = role.toLowerCase(); }
+    document.getElementById("ctx-edit-feedback").style.display = "none";
+    document.getElementById("ctx-edit-modal").style.display = "flex";
+  };
+  window.ctxCloseEditModal = function() { document.getElementById("ctx-edit-modal").style.display = "none"; };
+  window.ctxSubmitEditUser = async function(ev) {
+    ev.preventDefault();
+    const btn = document.getElementById("ctx-edit-save-btn"), fb = document.getElementById("ctx-edit-feedback");
+    btn.disabled = true; btn.textContent = "Saving...";
+    try {
+      const res = await fetch("/api/rbac/update-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          original_email: document.getElementById("ctx-edit-orig-email").value,
+          full_name: document.getElementById("ctx-edit-name").value,
+          email: document.getElementById("ctx-edit-email").value,
+          password: document.getElementById("ctx-edit-pass").value || null,
+          security_pin: document.getElementById("ctx-edit-pin").value || null,
+          role: document.getElementById("ctx-edit-role-wrap").style.display === "none" ? null : document.getElementById("ctx-edit-role").value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Update failed");
+      fb.style.color = "#10b981"; fb.textContent = "Updated: " + data.message; fb.style.display = "block";
+      if (activeEditRow && data.user) {
+        const tds = activeEditRow.querySelectorAll("td");
+        if (tds.length >= 2) {
+          tds[0].textContent = tds[0].textContent.includes("Super Admin") ? data.user.name + " (Super Admin)" : data.user.name;
+          tds[1].textContent = data.user.email;
+        }
+      }
+      setTimeout(() => { ctxCloseEditModal(); if (typeof loadUsers === "function") loadUsers(); }, 700);
+    } catch (err) {
+      fb.style.color = "#ff2a5f"; fb.textContent = "Error: " + err.message; fb.style.display = "block";
+    } finally {
+      btn.disabled = false; btn.textContent = "Save Changes";
+    }
+  };
+
+  function injectEditButtons() {
+    document.querySelectorAll("table").forEach(tbl => {
+      if (!tbl.innerText.includes("Modify Role") && !tbl.innerText.includes("Login IP")) return;
+      tbl.querySelectorAll("tbody tr").forEach(tr => {
+        if (tr.dataset.ctxEditInjected) return;
+        const tds = tr.querySelectorAll("td");
+        if (tds.length < 5) return;
+        tr.dataset.ctxEditInjected = "1";
+        const actionCell = tds[tds.length - 1];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.innerHTML = "&#9998; Edit";
+        btn.style.cssText = "margin-left:8px;background:rgba(0,240,255,0.16);color:#00f0ff;border:1px solid #00f0ff;border-radius:6px;padding:4px 10px;font-family:'Orbitron',sans-serif;font-size:10.5px;font-weight:700;cursor:pointer;";
+        btn.onclick = () => ctxOpenEditModal(tr, tds[0].textContent.trim(), tds[1].textContent.trim(), tds[3].textContent.trim());
+        actionCell.appendChild(btn);
+      });
+    });
+  }
+
+  // Real-time 1s Clock & 3s Backend Sync
+  function startRealtimeLoops() {
+    setInterval(() => {
+      const clockEl = document.getElementById("j-live-clock");
+      if (clockEl) {
+        const now = new Date().toISOString().substring(11, 19);
+        clockEl.textContent = "LIVE // " + now + " UTC";
+      }
+    }, 1000);
+
+    setInterval(syncTrace, 3000);
+  }
+
+  async function syncTrace() {
+    try {
+      const res = await fetch("/api/attack-path/trace");
+      if (res.ok) renderJarvisTrace(await res.json());
+    } catch (e) {}
+  }
+
+  function bootAll() {
+    setupJarvis3D();
+    cleanLegacyLayout();
+    enhanceIncidentsTable();
+    injectEditButtons();
+    syncTrace();
+    startRealtimeLoops();
+
+    new MutationObserver(() => {
+      cleanLegacyLayout();
+      enhanceIncidentsTable();
+      injectEditButtons();
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootAll);
+  else bootAll();
 })();
 </script>
 
