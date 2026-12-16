@@ -76,3 +76,6 @@ def dashboard_page(request: Request, current_user: User = Depends(get_current_us
 
 from backend.twin_engine.path_routes import router as attack_path_router
 app.include_router(attack_path_router)
+
+from backend.auth.edit_user_route import router as edit_user_router
+app.include_router(edit_user_router)
