@@ -1,3 +1,4 @@
+import os
 import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Depends
@@ -23,7 +24,7 @@ async def lifespan(app: FastAPI):
     yield
     task.cancel()
 
-app = FastAPI(title="CyberTwin-X", version="1.0.0", lifespan=lifespan)
+app = FastAPI(openapi_url=None if os.getenv("RENDER") else "/openapi.json", docs_url=None if os.getenv("RENDER") else "/docs", redoc_url=None if os.getenv("RENDER") else "/redoc", title="CyberTwin-X", version="1.0.0", lifespan=lifespan)
 app.add_middleware(OWASPRuntimeShieldMiddleware)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
